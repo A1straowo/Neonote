@@ -1,16 +1,12 @@
 allprojects {
     repositories {
-        maven {
-            url = uri(rootProject.file("local_maven"))
-        }
-        maven {
-            url = uri(rootProject.file("local_flutter_maven"))
-        }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+        // Optional fallback mirrors for users behind restricted networks.
         maven("https://maven.aliyun.com/repository/public")
         maven("https://maven.aliyun.com/repository/google")
         maven("https://maven.aliyun.com/repository/gradle-plugin")
-        maven("https://mirrors.tuna.tsinghua.edu.cn/google/")
-        maven("https://mirrors.tuna.tsinghua.edu.cn/jcenter/")
     }
 }
 
