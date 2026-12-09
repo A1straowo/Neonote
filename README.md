@@ -116,10 +116,10 @@ The latest version is **v1.0.6**.
 
 | Build | Recommended for | GitHub release | Backup mirror |
 | --- | --- | --- | --- |
-| `arm64-v8a` | Most modern Android phones | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [Mirror](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) |
-| `armeabi-v7a` | Older 32-bit Android devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [Mirror](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) |
-| `x86_64` | Android emulators and x86_64 devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [Mirror](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) |
-| `universal` | Compatibility fallback (largest file) | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [Mirror](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk) |
+| `arm64-v8a` | Most modern Android phones | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `armeabi-v7a` | Older 32-bit Android devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `x86_64` | Android emulators and x86_64 devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `universal` | Compatibility fallback (largest file) | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
 
 **All downloads:** [GitHub Releases](https://github.com/A1straowo/Neonote/releases/latest) · [Backup mirror](https://a1straowo.github.io/Neonote/) · [Checksums](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
@@ -285,10 +285,10 @@ Neonote 是一款以 Android 为主、坚持本地优先的 Flutter 创作型笔
 
 | 安装包 | 适用设备 | GitHub 官方下载 | 备用镜像 |
 | --- | --- | --- | --- |
-| `arm64-v8a` | 大多数现代 Android 手机 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [镜像](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) |
-| `armeabi-v7a` | 较老的 32 位 Android 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [镜像](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) |
-| `x86_64` | Android 模拟器和 x86_64 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [镜像](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) |
-| `universal` | 通用兼容版（文件最大） | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [镜像](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk) |
+| `arm64-v8a` | 大多数现代 Android 手机 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `armeabi-v7a` | 较老的 32 位 Android 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `x86_64` | Android 模拟器和 x86_64 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `universal` | 通用兼容版（文件最大） | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
 
 **下载入口：** [GitHub Releases](https://github.com/A1straowo/Neonote/releases/latest) · [GitHub Pages 备用镜像](https://a1straowo.github.io/Neonote/) · [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
@@ -414,7 +414,7 @@ Neonote は、Flutter で作られた Android ファースト・ローカルフ�
 
 - [GitHub Releases（公式）](https://github.com/A1straowo/Neonote/releases/latest)
 - **GitHub が利用できない場合の公式ミラー：<https://a1straowo.github.io/Neonote/>**
-- [arm64-v8a ミラー](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) · [armeabi-v7a ミラー](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) · [x86_64 ミラー](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) · [universal ミラー](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk)
+- [arm64-v8a ミラー](https://a1straowo.github.io/Neonote/) · [armeabi-v7a ミラー](https://a1straowo.github.io/Neonote/) · [x86_64 ミラー](https://a1straowo.github.io/Neonote/) · [universal ミラー](https://a1straowo.github.io/Neonote/)
 - [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 > 現在の APK はテスト用の Android デバッグ証明書で署名されています。本番配布時は私有の release keystore で再署名してください。
@@ -462,7 +462,7 @@ Neonote는 Flutter로 만든 Android 우선·로컬 우선 노트 앱입니다. 
 
 - [GitHub Releases(공식)](https://github.com/A1straowo/Neonote/releases/latest)
 - **GitHub 다운로드가 안 될 때 공식 미러: <https://a1straowo.github.io/Neonote/>**
-- [arm64-v8a 미러](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) · [armeabi-v7a 미러](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) · [x86_64 미러](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) · [universal 미러](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk)
+- [arm64-v8a 미러](https://a1straowo.github.io/Neonote/) · [armeabi-v7a 미러](https://a1straowo.github.io/Neonote/) · [x86_64 미러](https://a1straowo.github.io/Neonote/) · [universal 미러](https://a1straowo.github.io/Neonote/)
 - [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 > 현재 APK는 테스트용 Android 디버그 키로 서명되어 있습니다. 실제 배포 시에는 비공개 release keystore로 다시 서명해야 합니다.
@@ -510,7 +510,7 @@ La versión más reciente es **v1.0.6**. Para la mayoría de teléfonos modernos
 
 - [GitHub Releases (oficial)](https://github.com/A1straowo/Neonote/releases/latest)
 - **Espejo oficial si GitHub no está disponible: <https://a1straowo.github.io/Neonote/>**
-- [Espejo arm64-v8a](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) · [Espejo armeabi-v7a](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) · [Espejo x86_64](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) · [Espejo universal](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk)
+- [Espejo arm64-v8a](https://a1straowo.github.io/Neonote/) · [Espejo armeabi-v7a](https://a1straowo.github.io/Neonote/) · [Espejo x86_64](https://a1straowo.github.io/Neonote/) · [Espejo universal](https://a1straowo.github.io/Neonote/)
 - [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 > Los APK actuales están firmados con la clave de depuración de Android para pruebas. Para una distribución de producción, vuelve a firmarlos con un keystore privado.
@@ -558,7 +558,7 @@ Neonote — приложение для заметок под Android, созд�
 
 - [GitHub Releases (официально)](https://github.com/A1straowo/Neonote/releases/latest)
 - **Официальное зеркало, если GitHub недоступен: <https://a1straowo.github.io/Neonote/>**
-- [Зеркало arm64-v8a](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-arm64-v8a.apk) · [Зеркало armeabi-v7a](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-armeabi-v7a.apk) · [Зеркало x86_64](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-x86_64.apk) · [Зеркало universal](https://a1straowo.github.io/Neonote/Neonote-v1.0.6-universal.apk)
+- [Зеркало arm64-v8a](https://a1straowo.github.io/Neonote/) · [Зеркало armeabi-v7a](https://a1straowo.github.io/Neonote/) · [Зеркало x86_64](https://a1straowo.github.io/Neonote/) · [Зеркало universal](https://a1straowo.github.io/Neonote/)
 - [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 > Текущие APK подписаны отладочным ключом Android и предназначены для тестирования. Для производственной раздачи подпишите сборку собственным закрытым release keystore.
