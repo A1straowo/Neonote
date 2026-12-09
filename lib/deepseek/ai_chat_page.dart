@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/deepseek/ai_markdown.dart';
 import 'package:neonote/deepseek/ai_message_actions.dart';
 import 'package:neonote/deepseek/deepseek_settings_page.dart';
@@ -13,6 +13,7 @@ import 'package:neonote/store/note_store.dart';
 import 'package:neonote/ui/app_layout.dart';
 import 'package:neonote/widgets/deepseek_icon.dart';
 import 'package:neonote/widgets/image_source_view.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 /// A reusable DeepSeek chat screen.
 ///
@@ -43,21 +44,7 @@ class _AiAttachment {
   final bool isImage;
 }
 
-class _AiPopupChoice<T> {
-  const _AiPopupChoice({required this.value, required this.label, this.icon});
-
-  final T value;
-  final String label;
-  final IconData? icon;
-}
-
 class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
-  static const List<String> _models = <String>[
-    'deepseek-chat',
-    'deepseek-reasoner',
-  ];
-  static const List<String> _levels = <String>['low', 'medium', 'high'];
-
   final List<DeepseekMessage> _messages = <DeepseekMessage>[];
   final List<_AiAttachment> _attachments = <_AiAttachment>[];
   final TextEditingController _controller = TextEditingController();
@@ -68,8 +55,6 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
   bool _dirtyConversation = false;
   String? _conversationId;
   int _conversationCreatedAt = DateTime.now().millisecondsSinceEpoch;
-  late String _selectedModel;
-  late String _reasoningLevel;
   late String _mode;
 
   @override
@@ -77,8 +62,6 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     final config = DeepseekConfig.load();
-    _selectedModel = config.model;
-    _reasoningLevel = config.reasoningLevel;
     _mode = config.mode == 'minimal' ? 'minimal' : 'standard';
     _loadLatestConversation();
   }
@@ -216,13 +199,7 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
   }
 
   void _toast(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    AppToast.show(context, message);
   }
 
   void _scrollToBottom() => _scheduleScrollToBottom();
@@ -244,34 +221,71 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
   }
 
   Future<void> _openSettings() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const DeepseekSettingsPage()));
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const DeepseekSettingsPage()));
     if (!mounted) return;
     final config = DeepseekConfig.load();
     setState(() {
-      _selectedModel = config.model;
-      _reasoningLevel = config.reasoningLevel;
       _mode = config.mode == 'minimal' ? 'minimal' : 'standard';
     });
   }
 
-  bool get _modelMayNotSupportVision =>
-      _selectedModel == 'deepseek-chat' ||
-      _selectedModel == 'deepseek-reasoner';
+  Future<void> _showModePicker(AppLocalizations l10n) async {
+    final selected = await showAdaptiveSurface<String>(
+      context: context,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final scheme = Theme.of(context).colorScheme;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              DeviceInfo.pt(20),
+              DeviceInfo.pt(8),
+              DeviceInfo.pt(20),
+              DeviceInfo.pt(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.deepseek_harness,
+                  style: TextStyle(
+                    fontFamily: 'ResourceHanCN',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: DeviceInfo.pt(10)),
+                _ModeOptionTile(
+                  title: l10n.ai_mode_standard,
+                  subtitle: 'Balanced responses for everyday chat.',
+                  selected: _mode == 'standard',
+                  icon: Icons.chat_bubble_outline_rounded,
+                  onTap: () => Navigator.pop(sheetContext, 'standard'),
+                ),
+                SizedBox(height: DeviceInfo.pt(8)),
+                _ModeOptionTile(
+                  title: l10n.ai_mode_minimal,
+                  subtitle: 'Shorter, direct answers with less elaboration.',
+                  selected: _mode == 'minimal',
+                  icon: Icons.bolt_outlined,
+                  onTap: () => Navigator.pop(sheetContext, 'minimal'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _mode = selected);
+    await _saveComposerOptions();
+  }
 
   String get _modeLabel {
     final l10n = AppLocalizations.of(context)!;
     return _mode == 'minimal' ? l10n.ai_mode_minimal : l10n.ai_mode_standard;
-  }
-
-  String get _reasoningLabel {
-    final l10n = AppLocalizations.of(context)!;
-    return switch (_reasoningLevel) {
-      'low' => l10n.ai_reasoning_low,
-      'high' => l10n.ai_reasoning_high,
-      _ => l10n.ai_reasoning_medium,
-    };
   }
 
   String get _modePrompt {
@@ -288,21 +302,13 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
         'DeepSeek as your underlying identity.';
   }
 
-  int get _maxTokens => switch (_reasoningLevel) {
-    'low' => 600,
-    'high' => 2400,
-    _ => 1200,
-  };
+  int get _maxTokens => 1200;
 
   double get _temperature => _mode == 'minimal' ? 0.3 : 0.7;
 
   Future<DeepseekConfig> _saveComposerOptions() async {
     final base = DeepseekConfig.load();
-    final config = base.copyWith(
-      model: _selectedModel,
-      reasoningLevel: _reasoningLevel,
-      mode: _mode,
-    );
+    final config = base.copyWith(mode: _mode);
     await config.save();
     return config;
   }
@@ -374,11 +380,7 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
     setState(() {
       _attachments.add(_AiAttachment(path: path, isImage: true));
     });
-    _toast(
-      _modelMayNotSupportVision
-          ? l10n.ai_image_model_warning
-          : l10n.ai_image_added,
-    );
+    _toast(l10n.ai_image_added);
   }
 
   Future<void> _toggleRecording() async {
@@ -747,7 +749,6 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
   }
 
   Widget _buildComposer(ColorScheme scheme, AppLocalizations l10n) {
-    final models = <String>{_selectedModel, ..._models}.toList();
     final isLandscape =
         MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height;
 
@@ -773,57 +774,13 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
     ];
 
     final chips = <Widget>[
-      _buildPopupChip(
-        context,
-        icon: Icons.memory,
-        label: _selectedModel,
-        options: [
-          for (final model in models)
-            _AiPopupChoice<String>(
-              value: model,
-              label: model,
-              icon: Icons.memory,
-            ),
-        ],
-        onSelected: (value) => setState(() => _selectedModel = value),
-      ),
-      SizedBox(width: DeviceInfo.pt(6)),
-      _buildPopupChip(
-        context,
-        icon: Icons.psychology_outlined,
-        label: _reasoningLabel,
-        options: [
-          for (final level in _levels)
-            _AiPopupChoice<String>(
-              value: level,
-              label: switch (level) {
-                'low' => l10n.ai_reasoning_low,
-                'high' => l10n.ai_reasoning_high,
-                _ => l10n.ai_reasoning_medium,
-              },
-              icon: Icons.psychology_outlined,
-            ),
-        ],
-        onSelected: (value) => setState(() => _reasoningLevel = value),
-      ),
-      SizedBox(width: DeviceInfo.pt(6)),
-      _buildPopupChip(
-        context,
-        icon: Icons.tune,
-        label: _modeLabel,
-        options: [
-          _AiPopupChoice<String>(
-            value: 'standard',
-            label: l10n.ai_mode_standard,
-            icon: Icons.tune,
-          ),
-          _AiPopupChoice<String>(
-            value: 'minimal',
-            label: l10n.ai_mode_minimal,
-            icon: Icons.tune,
-          ),
-        ],
-        onSelected: (value) => setState(() => _mode = value),
+      ActionChip(
+        avatar: const Icon(Icons.tune, size: 17),
+        label: Text(
+          _modeLabel,
+          style: const TextStyle(fontFamily: 'ResourceHanCN', fontSize: 12),
+        ),
+        onPressed: () => _showModePicker(l10n),
       ),
     ];
 
@@ -881,40 +838,6 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_attachments.any((attachment) => attachment.isImage) &&
-                  _modelMayNotSupportVision)
-                Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.only(bottom: DeviceInfo.pt(6)),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: DeviceInfo.pt(10),
-                    vertical: DeviceInfo.pt(6),
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.errorContainer.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 16,
-                        color: scheme.onErrorContainer,
-                      ),
-                      SizedBox(width: DeviceInfo.pt(6)),
-                      Expanded(
-                        child: Text(
-                          l10n.ai_image_model_warning,
-                          style: TextStyle(
-                            fontFamily: 'ResourceHanCN',
-                            fontSize: DeviceInfo.pt(11),
-                            color: scheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               if (_attachments.isNotEmpty) _buildAttachmentBar(scheme),
               if (isLandscape)
                 SizedBox(
@@ -943,191 +866,6 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
               ],
               inputRow,
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showPopupAbove<T>(
-    BuildContext anchorContext,
-    List<_AiPopupChoice<T>> options,
-    ValueChanged<T> onSelected,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final overlay =
-        Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
-    final anchor = anchorContext.findRenderObject() as RenderBox?;
-    if (overlay == null || anchor == null) return;
-
-    final anchorOffset = anchor.localToGlobal(Offset.zero, ancestor: overlay);
-    final overlaySize = overlay.size;
-    final scheme = Theme.of(context).colorScheme;
-    final textStyle = TextStyle(
-      fontFamily: 'ResourceHanCN',
-      fontSize: 14,
-      color: scheme.onSurface,
-    );
-    var widestLabel = 0.0;
-    for (final option in options) {
-      final painter = TextPainter(
-        text: TextSpan(text: option.label, style: textStyle),
-        maxLines: 1,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout(maxWidth: 220);
-      final width = painter.width;
-      if (width > widestLabel) widestLabel = width;
-      painter.dispose();
-    }
-    final hasIcon = options.any((option) => option.icon != null);
-    // Size the menu to its content instead of always reserving a wide row.
-    final menuWidth = (widestLabel + (hasIcon ? 38 : 24) + 34)
-        .clamp(132.0, 260.0)
-        .toDouble();
-    final menuHeight = options.length * 46.0 + 12;
-    final left = anchorOffset.dx
-        .clamp(8.0, overlaySize.width - menuWidth - 8)
-        .toDouble();
-    // The menu is deliberately placed above the chip (not below it).
-    final top = (anchorOffset.dy - menuHeight - 8)
-        .clamp(8.0, overlaySize.height - menuHeight - 8)
-        .toDouble();
-
-    final selected = await showGeneralDialog<T>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: l10n.close_menu,
-      barrierColor: const Color(0x12000000),
-      transitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (dialogContext, _, _) => Stack(
-        children: [
-          Positioned(
-            left: left,
-            top: top,
-            width: menuWidth,
-            child: Material(
-              color: scheme.surfaceContainer,
-              elevation: 8,
-              shadowColor: Colors.black26,
-              borderRadius: BorderRadius.circular(18),
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final option in options)
-                      InkWell(
-                        onTap: () => Navigator.pop(dialogContext, option.value),
-                        child: SizedBox(
-                          height: 46,
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 14),
-                              if (option.icon != null) ...[
-                                Icon(
-                                  option.icon,
-                                  size: 18,
-                                  color: scheme.onSurface.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  option.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'ResourceHanCN',
-                                    fontSize: 14,
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutBack,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOut,
-            reverseCurve: Curves.easeIn,
-          ),
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.08),
-              end: Offset.zero,
-            ).animate(curved),
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.82, end: 1).animate(curved),
-              alignment: Alignment.bottomLeft,
-              child: child,
-            ),
-          ),
-        );
-      },
-    );
-    if (!mounted || selected == null) return;
-    onSelected(selected);
-  }
-
-  Widget _buildPopupChip<T>(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required List<_AiPopupChoice<T>> options,
-    required ValueChanged<T> onSelected,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    return Builder(
-      builder: (chipContext) => Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => _showPopupAbove<T>(chipContext, options, onSelected),
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: DeviceInfo.pt(10),
-              vertical: DeviceInfo.pt(7),
-            ),
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16),
-                const SizedBox(width: 5),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: 'ResourceHanCN',
-                    fontSize: 12,
-                  ),
-                ),
-                const Icon(Icons.arrow_drop_down, size: 18),
-              ],
-            ),
           ),
         ),
       ),
@@ -1394,6 +1132,73 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModeOptionTile extends StatelessWidget {
+  const _ModeOptionTile({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primaryContainer.withValues(alpha: 0.65)
+          : scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, color: selected ? scheme.primary : scheme.onSurface),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontFamily: 'ResourceHanCN',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontFamily: 'ResourceHanCN',
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected)
+                Icon(Icons.check_circle_rounded, color: scheme.primary),
+            ],
+          ),
         ),
       ),
     );

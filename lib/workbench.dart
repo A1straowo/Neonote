@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:image/image.dart' as img;
@@ -17,6 +17,7 @@ import 'package:neonote/ui/canvas_grid_painter.dart';
 import 'package:neonote/widgets/exit_save_dialog.dart';
 import 'package:neonote/widgets/image_source_view.dart';
 import 'package:neonote/widgets/note_component_card.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'perf/perf_runtime.dart' as perf;
@@ -259,12 +260,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _notify(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    AppToast.show(context, message);
   }
 
   void _scheduleSave({bool markEdit = true}) {
@@ -1025,13 +1021,11 @@ class _DocumentSelectionDialogState extends State<_DocumentSelectionDialog> {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: widget.text));
             if (!context.mounted) return;
-            final messenger = ScaffoldMessenger.maybeOf(context);
             Navigator.pop(context);
-            messenger?.showSnackBar(
-              SnackBar(
-                content: Text(l10n.all_text_copied),
-                duration: const Duration(seconds: 1),
-              ),
+            AppToast.show(
+              context,
+              l10n.all_text_copied,
+              duration: const Duration(seconds: 1),
             );
           },
           icon: const Icon(Icons.copy),
@@ -1229,13 +1223,7 @@ class _TextWorkbenchState extends State<_TextWorkbench> {
   }
 
   void _showNotice(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
-      );
+    AppToast.show(context, message, duration: const Duration(seconds: 1));
   }
 
   void _refreshWordCount() {
@@ -3313,8 +3301,8 @@ class _DrawingWorkbench extends StatefulWidget {
 
 class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
   _DrawTool _tool = _DrawTool.pencil;
-  DrawingStroke? _current;
-  final List<Offset> _eraserPoints = <Offset>[];
+  final Map<int, DrawingStroke> _activeStrokes = <int, DrawingStroke>{};
+  final Map<int, Offset> _lastEraserPositions = <int, Offset>{};
   bool _eraserChanged = false;
   List<DrawingStroke>? _eraseBackup;
   final List<List<DrawingStroke>> _undoStates = <List<DrawingStroke>>[];
@@ -3424,42 +3412,37 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
 
   void _onPointerDown(PointerDownEvent event, ColorScheme scheme) {
     _activePointers.add(event.pointer);
-    if (_activePointers.length > 1) {
-      if (_current != null && mounted) {
-        setState(() => _current = null);
-      }
-      return;
+    if (_tool == _DrawTool.select) return;
+    if (_tool == _DrawTool.eraser) {
+      _startErase(event.pointer, event.localPosition);
+    } else {
+      _startStroke(event.pointer, event.localPosition, scheme);
     }
-    _startStroke(event.localPosition, scheme);
   }
 
   void _onPointerMove(PointerMoveEvent event) {
-    if (_activePointers.length != 1) return;
-    _updateStroke(event.localPosition);
+    if (!_activePointers.contains(event.pointer)) return;
+    if (_tool == _DrawTool.eraser) {
+      _updateErase(event.pointer, event.localPosition);
+    } else {
+      _updateStroke(event.pointer, event.localPosition);
+    }
   }
 
   void _onPointerEnd(PointerEvent event) {
     _activePointers.remove(event.pointer);
-    if (_activePointers.isEmpty) _endStroke();
+    if (_tool == _DrawTool.eraser) {
+      _lastEraserPositions.remove(event.pointer);
+      if (_activePointers.isEmpty) _finishErase();
+    } else {
+      _endStroke(event.pointer);
+    }
   }
 
-  void _startStroke(Offset position, ColorScheme scheme) {
-    if (_tool == _DrawTool.select) return;
-    if (_tool == _DrawTool.eraser) {
-      _eraseBackup = List<DrawingStroke>.of(widget.component.strokes);
-      _eraserPoints
-        ..clear()
-        ..add(position);
-      _eraserChanged = false;
-      if (_eraseAt(position)) {
-        _strokesRevision++;
-        _strokesRepaint.notifySoon();
-      }
-      return;
-    }
+  void _startStroke(int pointer, Offset position, ColorScheme scheme) {
     final (color, width) = _styleFor(scheme);
     setState(() {
-      _current = DrawingStroke(
+      _activeStrokes[pointer] = DrawingStroke(
         points: <Offset>[position],
         color: color.toARGB32(),
         width: width,
@@ -3467,65 +3450,25 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
     });
   }
 
-  void _updateStroke(Offset position) {
-    if (_tool == _DrawTool.eraser) {
-      final last = _eraserPoints.isEmpty ? position : _eraserPoints.last;
-      final delta = position - last;
-      final distance = delta.distance;
-      final steps = perf.adaptiveStepCount(distance);
-      var changed = false;
-      if (steps == 0) {
-        changed = _eraseAt(position);
-      } else {
-        for (var i = 1; i <= steps; i++) {
-          final point = last + delta * (i / steps);
-          _eraserPoints.add(point);
-          changed = _eraseAt(point) || changed;
-        }
-      }
-      // Repaint only the completed-stroke layer; the page tree and grid are
-      // untouched while erasing.
-      if (changed) {
-        _strokesRevision++;
-        _strokesRepaint.notifySoon();
-      }
-      return;
-    }
-    final stroke = _current;
+  void _updateStroke(int pointer, Offset position) {
+    final stroke = _activeStrokes[pointer];
     if (stroke == null) return;
     final points = stroke.points;
     final last = points.last;
     final delta = position - last;
     final distance = delta.distance;
     if (distance < 1.5) return;
-    // Raw pointer events can be sparse when drawing quickly. Fill the gap
-    // at a bounded 4 px / 12 sample rate.
     final steps = perf.adaptiveStepCount(distance);
     for (var i = 1; i <= steps; i++) {
       points.add(last + delta * (i / steps));
     }
-    // Repaint only the live stroke layer; completed strokes stay cached in a
-    // separate RepaintBoundary.
+    // Only the live-stroke RepaintBoundary is invalidated while a finger moves.
     _liveRepaint.notifySoon();
   }
 
-  void _endStroke() {
-    if (_tool == _DrawTool.eraser) {
-      final changed = _eraserChanged;
-      final backup = _eraseBackup;
-      _eraseBackup = null;
-      _eraserPoints.clear();
-      _eraserChanged = false;
-      if (changed && backup != null) {
-        _pushDrawingUndo(backup);
-        setState(() {});
-        widget.onChanged();
-      }
-      return;
-    }
-    final stroke = _current;
+  void _endStroke(int pointer) {
+    final stroke = _activeStrokes.remove(pointer);
     if (stroke == null) return;
-    // Persist a simplified stroke, not every interpolation sample.
     stroke.points = perf.simplifyPolyline(
       stroke.points,
       epsilon: 0.75,
@@ -3534,11 +3477,54 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
     _pushDrawingUndo(List<DrawingStroke>.of(widget.component.strokes));
     setState(() {
       widget.component.strokes.add(stroke);
-      _current = null;
       _strokesRevision++;
     });
     _liveRepaint.notifySoon();
+    _strokesRepaint.notifySoon();
     widget.onChanged();
+  }
+
+  void _startErase(int pointer, Offset position) {
+    _eraseBackup ??= List<DrawingStroke>.of(widget.component.strokes);
+    _lastEraserPositions[pointer] = position;
+    if (_eraseAt(position)) {
+      _eraserChanged = true;
+      _strokesRevision++;
+      _strokesRepaint.notifySoon();
+    }
+  }
+
+  void _updateErase(int pointer, Offset position) {
+    final last = _lastEraserPositions[pointer] ?? position;
+    _lastEraserPositions[pointer] = position;
+    final delta = position - last;
+    final distance = delta.distance;
+    final steps = perf.adaptiveStepCount(distance);
+    var changed = false;
+    if (steps == 0) {
+      changed = _eraseAt(position);
+    } else {
+      for (var i = 1; i <= steps; i++) {
+        changed = _eraseAt(last + delta * (i / steps)) || changed;
+      }
+    }
+    if (changed) {
+      _eraserChanged = true;
+      _strokesRevision++;
+      _strokesRepaint.notifySoon();
+    }
+  }
+
+  void _finishErase() {
+    final changed = _eraserChanged;
+    final backup = _eraseBackup;
+    _eraseBackup = null;
+    _eraserChanged = false;
+    if (changed && backup != null) {
+      _pushDrawingUndo(backup);
+      setState(() {});
+      widget.onChanged();
+    }
   }
 
   void _pushDrawingUndo(List<DrawingStroke> snapshot) {
@@ -3654,7 +3640,7 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
     _pushDrawingUndo(List<DrawingStroke>.of(widget.component.strokes));
     setState(() {
       widget.component.strokes.clear();
-      _current = null;
+      _activeStrokes.clear();
       _strokesRevision++;
     });
     widget.onChanged();
@@ -3897,7 +3883,10 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
                                                       strokes: widget
                                                           .component
                                                           .strokes,
-                                                      current: null,
+                                                      activeStrokes:
+                                                          const <
+                                                            DrawingStroke
+                                                          >[],
                                                       fallbackColor:
                                                           scheme.onSurface,
                                                       revision:
@@ -3917,7 +3906,11 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
                                                           const <
                                                             DrawingStroke
                                                           >[],
-                                                      current: _current,
+                                                      activeStrokes:
+                                                          _activeStrokes.values
+                                                              .toList(
+                                                                growable: false,
+                                                              ),
                                                       fallbackColor:
                                                           scheme.onSurface,
                                                       revision:
@@ -4126,27 +4119,34 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
 class _WorkbenchDrawingPainter extends CustomPainter {
   _WorkbenchDrawingPainter({
     required this.strokes,
-    required this.current,
+    this.activeStrokes = const <DrawingStroke>[],
     required this.fallbackColor,
     required this.revision,
     super.repaint,
   });
 
+  static final Expando<Path> _pathCache = Expando<Path>('strokePaths');
+
   final List<DrawingStroke> strokes;
-  final DrawingStroke? current;
+  final List<DrawingStroke> activeStrokes;
   final Color fallbackColor;
   final int revision;
 
   @override
   void paint(Canvas canvas, Size size) {
     for (final stroke in strokes) {
+      _paintStroke(canvas, stroke, cachePath: true);
+    }
+    for (final stroke in activeStrokes) {
       _paintStroke(canvas, stroke);
     }
-    final active = current;
-    if (active != null) _paintStroke(canvas, active);
   }
 
-  void _paintStroke(Canvas canvas, DrawingStroke stroke) {
+  void _paintStroke(
+    Canvas canvas,
+    DrawingStroke stroke, {
+    bool cachePath = false,
+  }) {
     if (stroke.points.isEmpty) return;
     final color = stroke.color == 0 ? fallbackColor : Color(stroke.color);
     if (stroke.points.length == 1) {
@@ -4166,6 +4166,13 @@ class _WorkbenchDrawingPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
     final points = stroke.points;
+    final cachedPath = cachePath ? _pathCache[stroke] : null;
+    final path = cachedPath ?? _buildStrokePath(points);
+    if (cachePath && cachedPath == null) _pathCache[stroke] = path;
+    canvas.drawPath(path, paint);
+  }
+
+  Path _buildStrokePath(List<Offset> points) {
     final path = Path()..moveTo(points.first.dx, points.first.dy);
     if (points.length == 2) {
       path.lineTo(points.last.dx, points.last.dy);
@@ -4181,13 +4188,13 @@ class _WorkbenchDrawingPainter extends CustomPainter {
       }
       path.lineTo(points.last.dx, points.last.dy);
     }
-    canvas.drawPath(path, paint);
+    return path;
   }
 
   @override
   bool shouldRepaint(covariant _WorkbenchDrawingPainter oldDelegate) {
     return oldDelegate.revision != revision ||
-        oldDelegate.current != current ||
+        oldDelegate.activeStrokes != activeStrokes ||
         oldDelegate.fallbackColor != fallbackColor;
   }
 }
@@ -4255,9 +4262,7 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
         : await PlatformMediaService.pickImageFromGallery();
     if (!mounted) return;
     if (path == null || path.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.image_pick_failed)));
+      AppToast.show(context, l10n.image_pick_failed);
       return;
     }
     setState(() => _imagePaths.add(path));

@@ -1,6 +1,6 @@
-// ignore_for_file: deprecated_member_use
+import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:neonote/main.dart' show DeviceInfo;
 
@@ -71,12 +71,12 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
       _capsuleAnimations = <Animation<double>>[];
       return;
     }
-    final stagger = total > 1 ? 0.08 : 0.0;
+    final stagger = total > 1 ? 0.045 : 0.0;
     _capsuleAnimations = List<Animation<double>>.generate(total, (index) {
-      final start = (index * stagger).clamp(0.0, 0.72).toDouble();
-      final end = total == 1 ? 1.0 : (start + 0.55).clamp(0.0, 1.0).toDouble();
+      final start = (index * stagger).clamp(0.0, 0.55).toDouble();
+      final end = total == 1 ? 1.0 : (start + 0.7).clamp(0.0, 1.0).toDouble();
       return _controller.drive(
-        CurveTween(curve: Interval(start, end, curve: Curves.easeOutCubic)),
+        CurveTween(curve: Interval(start, end, curve: Curves.easeOutQuart)),
       );
     });
   }
@@ -153,47 +153,53 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
   }) {
     return SizeTransition(
       axis: _isLandscape ? Axis.horizontal : Axis.vertical,
-      axisAlignment: _isLandscape ? 1.0 : 1.0,
+      alignment: _isLandscape ? Alignment.centerRight : Alignment.bottomCenter,
       sizeFactor: animation,
       child: FadeTransition(
         opacity: animation,
-        child: Padding(
-          padding: _isLandscape
-              ? EdgeInsets.only(right: _gap)
-              : EdgeInsets.only(bottom: _gap),
-          child: Material(
-            color: background,
-            borderRadius: BorderRadius.circular(_capsuleHeight / 2),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _run(item),
-              child: Container(
-                width: _capsuleWidth,
-                height: _capsuleHeight,
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      item.icon,
-                      size: DeviceInfo.pt(_isLandscape ? 16 : 21),
-                      color: foreground,
-                    ),
-                    SizedBox(width: DeviceInfo.pt(_isLandscape ? 6 : 10)),
-                    Flexible(
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'ResourceHanCN',
-                          fontSize: DeviceInfo.pt(_isLandscape ? 12 : 18),
-                          fontWeight: FontWeight.w600,
-                          color: foreground,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+          alignment: _isLandscape
+              ? Alignment.centerRight
+              : Alignment.bottomRight,
+          child: Padding(
+            padding: _isLandscape
+                ? EdgeInsets.only(right: _gap)
+                : EdgeInsets.only(bottom: _gap),
+            child: Material(
+              color: background,
+              borderRadius: BorderRadius.circular(_capsuleHeight / 2),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _run(item),
+                child: Container(
+                  width: _capsuleWidth,
+                  height: _capsuleHeight,
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        item.icon,
+                        size: DeviceInfo.pt(_isLandscape ? 16 : 21),
+                        color: foreground,
+                      ),
+                      SizedBox(width: DeviceInfo.pt(_isLandscape ? 6 : 10)),
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'ResourceHanCN',
+                            fontSize: DeviceInfo.pt(_isLandscape ? 12 : 18),
+                            fontWeight: FontWeight.w600,
+                            color: foreground,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -205,49 +211,69 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
 
   Widget _buildBall(ColorScheme scheme) {
     final active = _open;
-    final size = active ? _ballSize + DeviceInfo.pt(2) : _ballSize;
-    return Semantics(
-      button: true,
-      label: active ? 'close' : 'menu',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _toggle,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: active
-                ? Color.alphaBlend(
-                    scheme.primary.withValues(alpha: 0.35),
+    final activeColor = Color.alphaBlend(
+      scheme.primary.withValues(alpha: 0.35),
+      scheme.primaryContainer,
+    );
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final progress = Curves.easeOutCubic.transform(_controller.value);
+        return Semantics(
+          button: true,
+          label: active ? 'close' : 'menu',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: Transform.scale(
+              scale: 0.94 + progress * 0.06,
+              child: Container(
+                width: _ballSize,
+                height: _ballSize,
+                decoration: BoxDecoration(
+                  color: Color.lerp(
                     scheme.primaryContainer,
-                  )
-                : scheme.primaryContainer,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.18),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+                    activeColor,
+                    progress,
+                  ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Opacity(
+                      opacity: 1 - progress,
+                      child: Icon(
+                        Icons.add,
+                        size: DeviceInfo.pt(_isLandscape ? 22 : 26),
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    Opacity(
+                      opacity: progress,
+                      child: Transform.rotate(
+                        angle: progress * math.pi / 2,
+                        child: Icon(
+                          Icons.close,
+                          size: DeviceInfo.pt(_isLandscape ? 22 : 26),
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            transitionBuilder: (child, animation) => ScaleTransition(
-              scale: animation,
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-            child: Icon(
-              active ? Icons.close : Icons.add,
-              key: ValueKey<bool>(active),
-              size: DeviceInfo.pt(_isLandscape ? 22 : 26),
-              color: scheme.onPrimaryContainer,
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

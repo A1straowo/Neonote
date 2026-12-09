@@ -1,6 +1,4 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart' show DeviceInfo;
@@ -94,7 +92,7 @@ class AppDrawer extends StatelessWidget {
                         _roundedWrap(
                           _navTile(
                             context,
-                            leading: FontAwesomeIcons.solidStickyNote,
+                            leading: FontAwesomeIcons.solidNoteSticky,
                             title: l10n.motalk,
                             iconSize: iconSize,
                             density: density,
@@ -215,7 +213,7 @@ class AppDrawer extends StatelessWidget {
               _shortNavTile(
                 context,
                 width: tileWidth,
-                icon: FontAwesomeIcons.solidStickyNote,
+                icon: FontAwesomeIcons.solidNoteSticky,
                 title: l10n.motalk,
                 onTap: () => _goMoHome(context),
               ),
@@ -355,7 +353,7 @@ class AppDrawer extends StatelessWidget {
               visualDensity: VisualDensity.compact,
               iconSize: 14,
               onPressed: () => _createTag(context, l10n),
-              icon: FaIcon(FontAwesomeIcons.add, color: scheme.onSurface),
+              icon: FaIcon(FontAwesomeIcons.plus, color: scheme.onSurface),
             ),
           ],
         ),
@@ -412,7 +410,7 @@ class AppDrawer extends StatelessWidget {
           tooltip: l10n.tag_create,
           iconSize: DeviceInfo.pt(_iconSizeSmall * 0.75),
           onPressed: () => _createTag(context, l10n),
-          icon: FaIcon(FontAwesomeIcons.add, color: scheme.onSurface),
+          icon: FaIcon(FontAwesomeIcons.plus, color: scheme.onSurface),
         ),
         onTap: () => _openTagPage(context),
       ),

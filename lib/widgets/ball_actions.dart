@@ -1,12 +1,10 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
-import 'package:neonote/main.dart' show DeviceInfo;
 import 'package:neonote/momotalk/student_actions.dart';
 import 'package:neonote/workbench.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/widgets/floating_ball.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 List<FloatingBallItem> buildNoteBallItems(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
@@ -56,23 +54,7 @@ List<FloatingBallItem> buildMomotalkBallItems(BuildContext context) {
 }
 
 void _toast(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(milliseconds: 1200),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(
-          DeviceInfo.pt(16),
-          DeviceInfo.pt(16),
-          DeviceInfo.pt(16),
-          DeviceInfo.pt(100),
-        ),
-      ),
-    );
+  AppToast.show(context, message, duration: const Duration(milliseconds: 1200));
 }
 
 Future<void> _addComponent(BuildContext context, NoteComponentType type) async {
@@ -126,7 +108,7 @@ Future<void> _createGroup(BuildContext context) async {
 Future<void> _createChat(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
   final student = await pickStudent(context);
-  if (student == null) return;
+  if (student == null || !context.mounted) return;
   await createChatWithStudent(context, student);
   if (!context.mounted) return;
   _toast(context, l10n.chat_added(student.name));

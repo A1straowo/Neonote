@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 
 class SourceImageView extends StatelessWidget {

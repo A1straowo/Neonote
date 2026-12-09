@@ -1,7 +1,5 @@
-// ignore_for_file: non_constant_identifier_names, deprecated_member_use, use_build_context_synchronously
-
 import 'package:neonote/main.dart' show DeviceInfo, themeBox;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/deepseek/deepseek_settings_page.dart';
@@ -10,11 +8,13 @@ import 'package:neonote/widgets/deepseek_icon.dart';
 import 'package:neonote/services/app_storage.dart';
 import 'package:neonote/services/gesture_settings.dart';
 import 'package:neonote/ui/app_layout.dart';
+import 'package:neonote/ui/neonote_theme.dart';
 import 'package:neonote/momotalk/mochar.dart';
 import 'package:provider/provider.dart';
 import 'package:neonote/momotalk/mochat.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:neonote/aistra.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class ScaleProvider extends ChangeNotifier {
   double _scaleFactor = 1.0;
@@ -96,9 +96,26 @@ class ThemeProvider extends ChangeNotifier {
   bool get darkMode =>
       Hive.box(themeBox).get('darkMode', defaultValue: false) == true;
 
+  ThemeMode get materialThemeMode => neonoteThemeModeFromSetting(
+    storedMode: Hive.box(themeBox).get('brightnessMode'),
+    legacyDarkMode: darkMode,
+  );
+
+  void setMaterialThemeMode(ThemeMode mode) {
+    if (_themeMode == 'momotalk') return;
+    final box = Hive.box(themeBox);
+    box.put('brightnessMode', mode.name);
+    if (mode != ThemeMode.system) {
+      box.put('darkMode', mode == ThemeMode.dark);
+    }
+    notifyListeners();
+  }
+
   void setDarkMode(bool value) {
     if (_themeMode == 'momotalk') return;
-    Hive.box(themeBox).put('darkMode', value);
+    final box = Hive.box(themeBox);
+    box.put('darkMode', value);
+    box.put('brightnessMode', value ? 'dark' : 'light');
     notifyListeners();
   }
 
@@ -118,7 +135,7 @@ class ThemeProvider extends ChangeNotifier {
     _themeMode = mode;
     if (mode == 'custom' && customColor != null) {
       _customColor = customColor;
-      box.put('customColor', customColor.value);
+      box.put('customColor', customColor.toARGB32());
     } else {
       _customColor = null;
       box.delete('customColor');
@@ -170,7 +187,7 @@ class _LanguageMenuGroup extends State<LanguageMenuGroup> {
         child: Container(
           width: DeviceInfo.pt(350),
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.6,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(32),
@@ -197,20 +214,27 @@ class _LanguageMenuGroup extends State<LanguageMenuGroup> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                for (final language in _languages)
-                  RadioListTile<String>(
-                    title: Text(
-                      language.$2,
-                      style: const TextStyle(fontFamily: 'ResourceHanCN'),
-                    ),
-                    value: language.$1,
-                    groupValue: locale.languageCode,
-                    onChanged: (value) {
-                      if (value != null) {
-                        context.read<LocaleProvider>().setLocale(Locale(value));
-                      }
-                    },
+                RadioGroup<String>(
+                  groupValue: locale.languageCode,
+                  onChanged: (value) {
+                    if (value != null) {
+                      context.read<LocaleProvider>().setLocale(Locale(value));
+                    }
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final language in _languages)
+                        RadioListTile<String>(
+                          title: Text(
+                            language.$2,
+                            style: const TextStyle(fontFamily: 'ResourceHanCN'),
+                          ),
+                          value: language.$1,
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -268,14 +292,10 @@ Future<void> clearAppCache(BuildContext context) async {
       ..clear()
       ..clearLiveImages();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.clear_success)));
+    AppToast.show(context, l10n.clear_success);
   } catch (error) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('${l10n.clear_failed}$error')));
+    AppToast.show(context, '${l10n.clear_failed}$error');
   }
 }
 
@@ -291,14 +311,13 @@ Future<void> clearAppConfig(BuildContext context) async {
   final box = Hive.box(themeBox);
   await box.put('themeMode', 'default');
   await box.put('darkMode', false);
+  await box.delete('brightnessMode');
   await box.delete('darkModeBeforeMomotalk');
   await box.put('scaleFactor', 1.0);
   await box.put('autoSave', false);
   await box.delete('customColor');
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(l10n.defaults_restored)));
+  AppToast.show(context, l10n.defaults_restored);
 }
 
 void gestureMenu(BuildContext context) {
@@ -313,15 +332,13 @@ class GeneralMenuGroup extends StatefulWidget {
 }
 
 class _GeneralMenuGroup extends State<GeneralMenuGroup> {
-  bool DarkMode = false;
-  bool AutoSave = false;
+  bool _autoSave = false;
   bool _themeMenuOpen = false;
 
   @override
   void initState() {
     super.initState();
-    DarkMode = Hive.box(themeBox).get('darkMode', defaultValue: false);
-    AutoSave = Hive.box(themeBox).get('autoSave', defaultValue: false);
+    _autoSave = Hive.box(themeBox).get('autoSave', defaultValue: false);
   }
 
   @override
@@ -413,7 +430,6 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                       tempColor = color;
                     });
                   },
-                  showLabel: true,
                   pickerAreaHeightPercent: 0.8,
                 ),
               ),
@@ -450,7 +466,7 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: DeviceInfo.pt(350),
-          maxHeight: MediaQuery.of(context).size.height * 0.8,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         ),
         child: Container(
           decoration: BoxDecoration(
@@ -468,20 +484,46 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                     FontAwesomeIcons.solidLightbulb,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  title: Row(
-                    children: [
-                      Expanded(
-                        child: _buildFittedMenuText(
-                          AppLocalizations.of(context)!.dark_theme,
+                  title: _buildFittedMenuText(
+                    AppLocalizations.of(context)!.theme,
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: SegmentedButton<ThemeMode>(
+                      segments: [
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                          label: Text(
+                            AppLocalizations.of(context)!.theme_system,
+                          ),
                         ),
-                      ),
-                      Switch(
-                        value: themeProvider.darkMode,
-                        onChanged: isMomotalk
-                            ? null
-                            : themeProvider.setDarkMode,
-                      ),
-                    ],
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          icon: const Icon(Icons.light_mode_outlined),
+                          label: Text(
+                            AppLocalizations.of(context)!.theme_light,
+                          ),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          icon: const Icon(Icons.dark_mode_outlined),
+                          label: Text(AppLocalizations.of(context)!.theme_dark),
+                        ),
+                      ],
+                      selected: {themeProvider.materialThemeMode},
+                      showSelectedIcon: false,
+                      expandedInsets: EdgeInsets.zero,
+                      onSelectionChanged: isMomotalk
+                          ? null
+                          : (selection) {
+                              if (selection.isNotEmpty) {
+                                themeProvider.setMaterialThemeMode(
+                                  selection.first,
+                                );
+                              }
+                            },
+                    ),
                   ),
                 ),
                 ListTile(
@@ -498,10 +540,10 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                         ),
                       ),
                       Switch(
-                        value: AutoSave,
+                        value: _autoSave,
                         onChanged: (value) {
                           setState(() {
-                            AutoSave = value;
+                            _autoSave = value;
                             Hive.box(themeBox).put('autoSave', value);
                           });
                         },
@@ -589,9 +631,8 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                             alignment: Alignment.centerRight,
                             style: TextStyle(
                               fontFamily: 'ResourceHanCN',
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withOpacity(0.6),
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: 0.6),
                               fontSize: 14,
                             ),
                           ),
@@ -627,9 +668,8 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                       style: TextStyle(
                         fontFamily: 'ResourceHanCN',
                         fontSize: 14,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withOpacity(0.6),
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -701,9 +741,8 @@ class _GestureMenuGroupState extends State<GestureMenuGroup> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.06),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: DropdownButtonHideUnderline(
@@ -841,21 +880,14 @@ class _StoragePageState extends State<StoragePage> {
     try {
       final result = await AppStorage.optimize();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.optimize_storage_done(formatBytes(result.releasedBytes)),
-            ),
-          ),
-        );
+      AppToast.show(
+        context,
+        l10n.optimize_storage_done(formatBytes(result.releasedBytes)),
+      );
       await _refresh();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('${l10n.clear_failed}$error')));
+      AppToast.show(context, '${l10n.clear_failed}$error');
     } finally {
       if (mounted) setState(() => _optimizing = false);
     }
@@ -978,7 +1010,7 @@ class _StoragePageState extends State<StoragePage> {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: scheme.onSurface.withOpacity(0.03),
+      color: scheme.onSurface.withValues(alpha: 0.03),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
@@ -989,7 +1021,7 @@ class _StoragePageState extends State<StoragePage> {
           style: TextStyle(
             fontFamily: 'ResourceHanCN',
             fontWeight: FontWeight.w500,
-            color: scheme.onSurface.withOpacity(0.75),
+            color: scheme.onSurface.withValues(alpha: 0.75),
           ),
         ),
       ),
@@ -1110,7 +1142,7 @@ class MySettingPage extends StatelessWidget {
             _buildGroupCard(context, [
               _buildTile(
                 context,
-                icon: FontAwesomeIcons.solidUserCircle,
+                icon: FontAwesomeIcons.solidCircleUser,
                 title: AppLocalizations.of(context)!.character,
                 onTap: () => Navigator.push(
                   context,
@@ -1152,7 +1184,7 @@ class MySettingPage extends StatelessWidget {
           fontFamily: 'ResourceHanCN',
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
         ),
       ),
     );
@@ -1164,7 +1196,7 @@ class MySettingPage extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
-      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.03),
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.03),
       child: Column(
         children: tiles.asMap().entries.map((entry) {
           int index = entry.key;
@@ -1178,9 +1210,8 @@ class MySettingPage extends StatelessWidget {
                   thickness: 0.5,
                   indent: 16,
                   endIndent: 16,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.1),
                 ),
               ],
             );
@@ -1227,7 +1258,8 @@ class MySettingPage extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'ResourceHanCN',
                 fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.6),
               ),
             )
           : null,

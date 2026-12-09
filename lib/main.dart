@@ -1,12 +1,12 @@
-// ignore_for_file: deprecated_member_use, non_constant_identifier_names
-
 import 'dart:async';
-import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:neonote/deepseek/ai_chat_page.dart';
@@ -17,6 +17,7 @@ import 'package:neonote/settings.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/ui/adaptive_text_scale.dart';
 import 'package:neonote/ui/device_scale.dart';
+import 'package:neonote/ui/neonote_theme.dart';
 import 'package:neonote/widgets/accessible_icon_button.dart';
 import 'package:neonote/widgets/app_drawer.dart';
 import 'package:neonote/widgets/deepseek_icon.dart';
@@ -51,15 +52,15 @@ class DeviceInfo {
   static double dpr = 0;
   static double ratio = 1.0;
   static double statusBarHeight = 0;
-  static double BottomHeight = 0;
 
-  static void initialize(BuildContext context, {double UIWidth = 375}) {
+  static void initialize(BuildContext context) {
     final MediaQueryData mediaQueryData = MediaQuery.of(context);
     screenWidth = mediaQueryData.size.width;
     screenHeight = mediaQueryData.size.height;
-    physicalWidth = window.physicalSize.width;
-    physicalHeight = window.physicalSize.height;
-    dpr = window.devicePixelRatio;
+    final view = View.of(context);
+    physicalWidth = view.physicalSize.width;
+    physicalHeight = view.physicalSize.height;
+    dpr = view.devicePixelRatio;
     statusBarHeight = mediaQueryData.padding.top;
     // Keep device scaling modest on tablets/foldables. Extra space should be
     // used by adaptive layouts instead of inflating every font and radius.
@@ -144,7 +145,8 @@ class MyApp extends StatelessWidget {
   ) {
     final light = buildColorScheme(lightScheme, false, themeMode, customColor);
     final dark = buildColorScheme(darkScheme, true, themeMode, customColor);
-    return ThemeData(
+    return buildNeonoteTheme(
+      colorScheme: isDarkMode ? dark : light,
       fontFamily: 'ResourceHanCN',
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
@@ -156,8 +158,6 @@ class MyApp extends StatelessWidget {
           TargetPlatform.macOS: _NeonotePageTransitionsBuilder(),
         },
       ),
-      colorScheme: isDarkMode ? dark : light,
-      useMaterial3: true,
       splashFactory: InkRipple.splashFactory,
     );
   }
@@ -170,6 +170,7 @@ class MyApp extends StatelessWidget {
             .listenable(
               keys: [
                 'darkMode',
+                'brightnessMode',
                 'customColor',
                 'themeMode',
                 'scaleFactor',
@@ -189,16 +190,30 @@ class MyApp extends StatelessWidget {
             final customColor = customColorVal != null
                 ? Color(customColorVal)
                 : null;
+            final brightnessMode = neonoteThemeModeFromSetting(
+              storedMode: currentBox.get('brightnessMode'),
+              legacyDarkMode: darkMode == true,
+            );
+            final materialThemeMode = themeMode == 'momotalk'
+                ? ThemeMode.light
+                : brightnessMode;
             final localeCode = currentBox.get('localeCode', defaultValue: 'en');
             final scaleFactor = currentBox.get(
               'scaleFactor',
               defaultValue: 1.0,
             );
 
-            final theme = buildTheme(
+            final lightTheme = buildTheme(
               lightDynamic,
               darkDynamic,
-              darkMode,
+              false,
+              themeMode,
+              customColor,
+            );
+            final darkTheme = buildTheme(
+              lightDynamic,
+              darkDynamic,
+              true,
               themeMode,
               customColor,
             );
@@ -220,9 +235,9 @@ class MyApp extends StatelessWidget {
                 GlobalWidgetsLocalizations.delegate,
               ],
               debugShowCheckedModeBanner: false,
-              theme: theme,
-              darkTheme: theme,
-              themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+              theme: lightTheme,
+              darkTheme: darkTheme,
+              themeMode: materialThemeMode,
               themeAnimationDuration: const Duration(milliseconds: 300),
               themeAnimationCurve: Curves.easeInOutCubic,
               builder: (context, child) {
@@ -392,9 +407,8 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final themeMode = Hive.box(
-      themeBox,
-    ).get('themeMode', defaultValue: 'default');
+    final themeMode = Hive.box(themeBox)
+        .get('themeMode', defaultValue: 'default');
     final bool isMomotalk = themeMode == 'momotalk';
 
     final drawerEdgeDragWidth = DeviceInfo.pt(125);
@@ -403,7 +417,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (bool didPop) async {
+      onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (didPop) return;
         if (_scaffoldKey.currentState?.isDrawerOpen == true) {
           _scaffoldKey.currentState?.closeDrawer();
@@ -418,7 +432,7 @@ class _MyHomePageState extends State<MyHomePage> {
             await _noteEditorKey.currentState?.prepareForExit() ?? true;
         if (!canExit || !mounted) return;
 
-        await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
+        await SystemNavigator.pop();
       },
       child: Scaffold(
         key: _scaffoldKey,

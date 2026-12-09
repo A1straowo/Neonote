@@ -1,14 +1,12 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart';
 import 'package:neonote/services/gesture_settings.dart';
 import 'package:neonote/store/note_store.dart';
-import 'package:neonote/ui/app_layout.dart';
 import 'package:neonote/widgets/ball_actions.dart';
 import 'package:neonote/widgets/exit_save_dialog.dart';
 import 'package:neonote/widgets/floating_ball.dart';
@@ -270,7 +268,11 @@ class NoteEditorViewState extends State<NoteEditorView>
     }
   }
 
-  Widget _gestureBackground(GestureAction action, Alignment alignment) {
+  Widget _gestureBackground(
+    GestureAction action,
+    Alignment alignment, {
+    bool compact = false,
+  }) {
     final color = switch (action) {
       GestureAction.pin => Colors.blue,
       GestureAction.archive => Colors.orange,
@@ -297,13 +299,14 @@ class NoteEditorViewState extends State<NoteEditorView>
         children: [
           Icon(icon, color: Colors.white),
           const SizedBox(width: 8),
-          Text(
-            action.label(AppLocalizations.of(context)!),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+          if (!compact)
+            Text(
+              action.label(AppLocalizations.of(context)!),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -320,8 +323,6 @@ class NoteEditorViewState extends State<NoteEditorView>
   }
 
   Widget _buildBody(BuildContext context) {
-    // Keep the home canvas intentionally blank when there are no notes.
-    // Content creation remains available from the floating action menu.
     if (_components.isEmpty) return const SizedBox.expand();
 
     final rightAction = GestureSettings.rightAction;
@@ -329,56 +330,95 @@ class NoteEditorViewState extends State<NoteEditorView>
     final tagNames = <String, String>{
       for (final tag in NoteStore.tags()) tag.id: tag.name,
     };
-    final maxCardWidth = AppBreakpoints.isExpanded(context)
-        ? AppBreakpoints.wideContentMax
-        : double.infinity;
 
-    return ListView.builder(
-      controller: _scrollController,
-      padding: EdgeInsets.fromLTRB(
-        DeviceInfo.pt(20),
-        DeviceInfo.pt(12),
-        DeviceInfo.pt(20),
-        DeviceInfo.pt(140),
-      ),
-      itemCount: _components.length,
-      itemBuilder: (context, index) {
-        final component = _components[index];
-        final itemKey = _itemKeys.putIfAbsent(component.id, GlobalKey.new);
-        final card = Dismissible(
-          key: ValueKey('note_${component.id}'),
-          direction: DismissDirection.horizontal,
-          background: _gestureBackground(rightAction, Alignment.centerLeft),
-          secondaryBackground: _gestureBackground(
-            leftAction,
-            Alignment.centerRight,
-          ),
-          confirmDismiss: (direction) async {
-            final action = direction == DismissDirection.startToEnd
-                ? rightAction
-                : leftAction;
-            await _applyGesture(component, action);
-            return false;
-          },
-          child: KeyedSubtree(
-            key: itemKey,
-            child: NoteComponentCard(
-              key: ValueKey<String>(component.id),
-              preview: true,
-              component: component,
-              onChanged: _scheduleSave,
-              onDelete: () => _remove(component),
-              onOpen: () => _openWorkbench(component),
-              onEditTags: () => _editTags(component),
-              tagNames: tagNames,
-            ),
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = DeviceInfo.pt(16);
+        final gap = DeviceInfo.pt(12);
+        final available = math.max(
+          0.0,
+          math.min(constraints.maxWidth - horizontalPadding * 2, 1440.0),
         );
-        return Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxCardWidth),
-            child: card,
+        final columns = available >= 1080
+            ? 4
+            : available >= 760
+            ? 3
+            : available >= 480
+            ? 2
+            : 1;
+        final columnChildren = List<List<Widget>>.generate(
+          columns,
+          (_) => <Widget>[],
+        );
+
+        for (var index = 0; index < _components.length; index++) {
+          final component = _components[index];
+          final itemKey = _itemKeys.putIfAbsent(component.id, GlobalKey.new);
+          final compact = columns > 1;
+          final card = Dismissible(
+            key: ValueKey('note_${component.id}'),
+            direction: DismissDirection.horizontal,
+            background: _gestureBackground(
+              rightAction,
+              Alignment.centerLeft,
+              compact: compact,
+            ),
+            secondaryBackground: _gestureBackground(
+              leftAction,
+              Alignment.centerRight,
+              compact: compact,
+            ),
+            confirmDismiss: (direction) async {
+              final action = direction == DismissDirection.startToEnd
+                  ? rightAction
+                  : leftAction;
+              await _applyGesture(component, action);
+              return false;
+            },
+            child: KeyedSubtree(
+              key: itemKey,
+              child: NoteComponentCard(
+                key: ValueKey<String>(component.id),
+                preview: true,
+                compact: compact,
+                component: component,
+                onChanged: _scheduleSave,
+                onDelete: () => _remove(component),
+                onOpen: () => _openWorkbench(component),
+                onEditTags: () => _editTags(component),
+                tagNames: tagNames,
+              ),
+            ),
+          );
+          columnChildren[index % columns].add(card);
+        }
+
+        return SingleChildScrollView(
+          controller: _scrollController,
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            DeviceInfo.pt(12),
+            horizontalPadding,
+            DeviceInfo.pt(140),
+          ),
+          child: Center(
+            child: SizedBox(
+              width: available,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var column = 0; column < columns; column++) ...[
+                    if (column > 0) SizedBox(width: gap),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: columnChildren[column],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       },

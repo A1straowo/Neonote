@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The DeepSeek whale mark, tinted so it matches the surrounding icons.
 class DeepseekIcon extends StatelessWidget {

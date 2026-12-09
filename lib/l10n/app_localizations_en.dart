@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dark_theme => 'Dark theme';
 
   @override
-  String get the_quick_brown_fox_jumps_over_the_lazy_dog => 'The quick brown fox jumps over the lazy dog';
+  String get the_quick_brown_fox_jumps_over_the_lazy_dog =>
+      'The quick brown fox jumps over the lazy dog';
 
   @override
   String get save => 'Save';
@@ -66,10 +68,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optimize_storage => 'Optimize storage';
 
   @override
-  String get optimize_storage_subtitle => 'Remove unused media and compact the local database';
+  String get optimize_storage_subtitle =>
+      'Remove unused media and compact the local database';
 
   @override
-  String get optimize_storage_confirm => 'Remove unreferenced media files, old export copies, and compact the database? Notes are kept.';
+  String get optimize_storage_confirm =>
+      'Remove unreferenced media files, old export copies, and compact the database? Notes are kept.';
 
   @override
   String optimize_storage_done(String size) {
@@ -328,7 +332,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clear_cache_confirm => 'Clear the cache? Your notes are kept.';
 
   @override
-  String get clear_config_confirm => 'Clear the configuration? All preferences return to default.';
+  String get clear_config_confirm =>
+      'Clear the configuration? All preferences return to default.';
 
   @override
   String get clear_success => 'Cleared';
@@ -370,7 +375,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mic_permission_denied => 'Microphone permission is required';
 
   @override
-  String get audio_unsupported => 'Audio recording is not supported on this platform';
+  String get audio_unsupported =>
+      'Audio recording is not supported on this platform';
 
   @override
   String get add_image => 'Add image';
@@ -478,7 +484,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get ai_image_added => 'Image added. DeepSeek will recognize it after sending.';
+  String get ai_image_added =>
+      'Image added. DeepSeek will recognize it after sending.';
 
   @override
   String get stop_recording => 'Stop recording';
@@ -603,7 +610,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zoom => 'Zoom';
 
   @override
-  String get crop_hint => 'The image fills the note automatically; crop to adjust the focal area.';
+  String get crop_hint =>
+      'The image fills the note automatically; crop to adjust the focal area.';
 
   @override
   String get use_original => 'Use original';
@@ -734,7 +742,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exit_unsaved_title => 'Unsaved changes';
 
   @override
-  String get exit_unsaved_message => 'Unsaved changes were detected. Save before leaving?';
+  String get exit_unsaved_message =>
+      'Unsaved changes were detected. Save before leaving?';
 
   @override
   String get discard => 'Discard';
@@ -868,7 +877,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_student_matches => 'No matching students';
 
   @override
-  String get ai_image_model_warning => 'This model may not support image input. Switch to a vision-capable model to recognize images.';
+  String get ai_image_model_warning =>
+      'This model may not support image input. Switch to a vision-capable model to recognize images.';
 
   @override
   String get select_all_document => 'Select all text';
@@ -909,13 +919,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get save_failed_retrying => 'Save failed. Your changes are kept and will be retried.';
+  String get save_failed_retrying =>
+      'Save failed. Your changes are kept and will be retried.';
 
   @override
   String get recovery_draft_found => 'Unsaved draft found';
 
   @override
-  String get recovery_draft_message => 'A recovery draft from your last session is available. Restore it?';
+  String get recovery_draft_message =>
+      'A recovery draft from your last session is available. Restore it?';
 
   @override
   String get open_menu => 'Open menu';
@@ -939,13 +951,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search_empty_title => 'Start typing to search';
 
   @override
-  String get search_empty_message => 'Search titles, body text, checklist items and tags.';
+  String get search_empty_message =>
+      'Search titles, body text, checklist items and tags.';
 
   @override
   String get search_no_results_title => 'No matching notes';
 
   @override
-  String get search_no_results_message => 'Try a shorter keyword or remove a tag filter.';
+  String get search_no_results_message =>
+      'Try a shorter keyword or remove a tag filter.';
 
   @override
   String get search_clear => 'Clear search';
@@ -974,13 +988,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get export_markdown => 'Copy notes as Markdown';
 
   @override
-  String get export_markdown_subtitle => 'Copy all active notes to the clipboard';
+  String get export_markdown_subtitle =>
+      'Copy all active notes to the clipboard';
 
   @override
   String get export_backup => 'Save JSON backup';
 
   @override
-  String get export_backup_subtitle => 'Save notes, tags, chats and AI conversations';
+  String get export_backup_subtitle =>
+      'Save notes, tags, chats and AI conversations';
 
   @override
   String get export_markdown_done => 'Notes copied to clipboard';
@@ -1011,17 +1027,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete_message_confirm => 'Delete this message?';
 
   @override
-  String get delete_message_body => 'This message will be removed from the conversation.';
+  String get delete_message_body =>
+      'This message will be removed from the conversation.';
 
   @override
   String get regenerate_confirm => 'Regenerate this reply?';
 
   @override
-  String get remove_following_messages => 'Messages after this reply will be removed because the context changes.';
+  String get remove_following_messages =>
+      'Messages after this reply will be removed because the context changes.';
 
   @override
   String get edit_message_hint => 'Edit message text';
 
   @override
-  String get about_tagline => 'A quiet place for notes, ideas and conversations.';
+  String get about_tagline =>
+      'A quiet place for notes, ideas and conversations.';
+
+  @override
+  String get add_student => 'Add student';
+
+  @override
+  String get choose_role => 'Choose message role';
+
+  @override
+  String get role_teacher => 'Teacher';
+
+  @override
+  String get role_narrator => 'Narrator';
+
+  @override
+  String get role_narrator_transparent => 'Narrator (transparent)';
+
+  @override
+  String get role_image_narrator => 'Image narrator';
+
+  @override
+  String get role_reply => 'Reply';
+
+  @override
+  String get role_bond => 'Bond';
+
+  @override
+  String get momotalK_greeting => 'Welcome to MomoTalk';
+
+  @override
+  String get screenshot_this_message => 'Screenshot this message';
+
+  @override
+  String get check_for_updates => 'Check for updates';
+
+  @override
+  String get checking_updates => 'Checking for updates…';
+
+  @override
+  String get latest_version => 'You are up to date';
+
+  @override
+  String new_version_available(String version) {
+    return 'New version $version available';
+  }
+
+  @override
+  String get update_check_failed => 'Update check failed';
+
+  @override
+  String get open_release_page => 'Open release page';
 }

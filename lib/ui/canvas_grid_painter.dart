@@ -2,7 +2,7 @@
 import 'dart:ui' as ui;
 import 'dart:ui' show PointMode;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The three background modes exposed by the drawing workbench.
 enum DrawingCanvasGridStyle { none, grid, dots }

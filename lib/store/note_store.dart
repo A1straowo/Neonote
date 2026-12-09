@@ -1,5 +1,3 @@
-// ignore_for_file: unnecessary_import
-
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show Offset;

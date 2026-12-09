@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/ui/app_layout.dart';

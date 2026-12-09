@@ -463,5 +463,28 @@
   "regenerate_confirm": "Regenerate this reply?",
   "remove_following_messages": "Messages after this reply will be removed because the context changes.",
   "edit_message_hint": "Edit message text",
-  "about_tagline": "A quiet place for notes, ideas and conversations."
+  "about_tagline": "A quiet place for notes, ideas and conversations.",
+  "add_student": "Add student",
+  "choose_role": "Choose message role",
+  "role_teacher": "Teacher",
+  "role_narrator": "Narrator",
+  "role_narrator_transparent": "Narrator (transparent)",
+  "role_image_narrator": "Image narrator",
+  "role_reply": "Reply",
+  "role_bond": "Bond",
+  "momotalK_greeting": "Welcome to MomoTalk",
+  "screenshot_this_message": "Screenshot this message",
+  "check_for_updates": "Check for updates",
+  "checking_updates": "Checking for updates…",
+  "latest_version": "You are up to date",
+  "new_version_available": "New version {version} available",
+  "@new_version_available": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_check_failed": "Update check failed",
+  "open_release_page": "Open release page"
 }

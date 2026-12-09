@@ -1,6 +1,4 @@
-// ignore_for_file: non_constant_identifier_names, deprecated_member_use
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart';
@@ -9,6 +7,7 @@ import 'package:neonote/services/platform_media.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/widgets/floating_ball.dart';
 import 'package:neonote/widgets/image_source_view.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class SettingsCard extends StatelessWidget {
   final List<Widget> children;
@@ -20,7 +19,7 @@ class SettingsCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: Material(
-        color: colorScheme.onSurface.withOpacity(0.03),
+        color: colorScheme.onSurface.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
@@ -39,7 +38,7 @@ class SettingsDivider extends StatelessWidget {
       thickness: 0.5,
       indent: 16,
       endIndent: 16,
-      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
     );
   }
 }
@@ -165,13 +164,7 @@ class _MoCharacterPageState extends State<MoCharacterPage> {
   }
 
   void _toast(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
-      );
+    AppToast.show(context, message, duration: const Duration(seconds: 1));
   }
 
   Widget _fittedText(String text, {TextStyle? style}) {
@@ -223,7 +216,7 @@ class _MoCharacterPageState extends State<MoCharacterPage> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
-                color: scheme.onSurface.withOpacity(0.6),
+                color: scheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
       trailing: const Icon(Icons.arrow_right, size: 20),

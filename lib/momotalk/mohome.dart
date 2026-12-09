@@ -1,16 +1,13 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:neonote/deepseek/ai_chat_page.dart';
 import 'package:neonote/l10n/app_localizations.dart';
-import 'package:neonote/main.dart' show DeviceInfo, themeBox;
+import 'package:neonote/main.dart' show DeviceInfo;
 import 'package:neonote/momotalk/mochat.dart';
 import 'package:neonote/momotalk/student.dart';
 import 'package:neonote/services/deepseek_service.dart';
@@ -24,6 +21,7 @@ import 'package:neonote/widgets/ball_actions.dart';
 import 'package:neonote/widgets/floating_ball.dart';
 import 'package:neonote/widgets/deepseek_icon.dart';
 import 'package:neonote/widgets/image_source_view.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:path_provider/path_provider.dart';
 
 class MoHomePage extends StatefulWidget {
@@ -57,8 +55,102 @@ class _MoHomePageState extends State<MoHomePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      NoteStore.ensureGroups();
+      if (!mounted) return;
+      unawaited(NoteStore.ensureGroups());
+      unawaited(_showMomotalkGreeting());
     });
+  }
+
+  Future<void> _showMomotalkGreeting() async {
+    final greeting = NoteStore.getString('mochar_custom_greeting', '').trim();
+    if (greeting.isEmpty || !mounted) return;
+    final customStudents = await CustomStudentRepository.loadAll();
+    if (!mounted) return;
+    final custom = customStudents.isNotEmpty ? customStudents.first : null;
+    final chats = NoteStore.activeChats();
+    final fallbackChat = chats.isNotEmpty ? chats.first : null;
+    final displayName = custom?.displayName ?? fallbackChat?.name ?? '';
+    final avatar = custom?.avatarUrl ?? fallbackChat?.avatarUrl ?? '';
+    final l10n = AppLocalizations.of(context)!;
+    await showAdaptiveSurface<void>(
+      context: context,
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    _MoAvatar(
+                      name: displayName.isEmpty
+                          ? l10n.message_teacher
+                          : displayName,
+                      imageUrl: avatar,
+                      size: DeviceInfo.pt(48),
+                    ),
+                    SizedBox(width: DeviceInfo.pt(12)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.custom_greeting,
+                            style: TextStyle(
+                              fontFamily: 'ResourceHanCN',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          if (displayName.isNotEmpty)
+                            Text(
+                              displayName,
+                              style: TextStyle(
+                                fontFamily: 'ResourceHanCN',
+                                fontSize: 13,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: DeviceInfo.pt(16)),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    greeting,
+                    style: TextStyle(
+                      fontFamily: 'ResourceHanCN',
+                      fontSize: 15,
+                      height: 1.55,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                SizedBox(height: DeviceInfo.pt(14)),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: Text(l10n.confirm),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -504,9 +596,8 @@ class _MoHomePageState extends State<MoHomePage> {
     return Container(
       margin: EdgeInsets.only(bottom: DeviceInfo.pt(14)),
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest
+            .withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(DeviceInfo.pt(22)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -630,6 +721,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   bool _aiTyping = false;
   bool _sendingAttachment = false;
   bool _sendAsStudent = false;
+  String _specialRole = 'teacher';
+  final Map<String, GlobalKey> _messageCaptureKeys = <String, GlobalKey>{};
   late String _studentName = widget.title;
   late String _studentFamilyName = widget.familyName;
   late String _studentGivenName = widget.givenName;
@@ -651,19 +744,10 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_showCustomGreetingIfNeeded());
-    });
   }
 
   void _showNotice(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    AppToast.show(context, message);
   }
 
   Future<void> _sendImage(
@@ -700,7 +784,106 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
       _showNotice(l10n.image_pick_failed);
       return;
     }
-    await _sendImage(path, isTeacher: !_sendAsStudent);
+    final role = _specialRole;
+    final isImageNarrator = role == 'image_narrator';
+    await _sendImage(
+      path,
+      isTeacher: role == 'teacher',
+      kind: isImageNarrator ? 'narrator_image' : 'image',
+    );
+    if (mounted) setState(() => _specialRole = 'teacher');
+  }
+
+  Future<void> _showRoleOptions() async {
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showAdaptiveSurface<String>(
+      context: context,
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
+        Widget tile(String value, IconData icon, String label) {
+          final selected = _specialRole == value;
+          return ListTile(
+            leading: Icon(icon, color: selected ? scheme.primary : null),
+            title: Text(label),
+            trailing: selected
+                ? Icon(Icons.check_circle, color: scheme.primary)
+                : null,
+            onTap: () => Navigator.pop(sheetContext, value),
+          );
+        }
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: Text(
+                    l10n.choose_role,
+                    style: TextStyle(
+                      fontFamily: 'ResourceHanCN',
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_search_outlined),
+                  title: Text(l10n.select_student),
+                  onTap: () => Navigator.pop(sheetContext, 'pick_student'),
+                ),
+                const Divider(height: 1),
+                tile('teacher', Icons.school_outlined, l10n.role_teacher),
+                tile('student', Icons.person_outline, l10n.student),
+                tile(
+                  'narrator',
+                  Icons.record_voice_over_outlined,
+                  l10n.role_narrator,
+                ),
+                tile(
+                  'narrator_transparent',
+                  Icons.format_quote_outlined,
+                  l10n.role_narrator_transparent,
+                ),
+                tile(
+                  'image_narrator',
+                  Icons.image_outlined,
+                  l10n.role_image_narrator,
+                ),
+                tile('reply', Icons.reply_rounded, l10n.role_reply),
+                tile('bond', Icons.favorite_border_rounded, l10n.role_bond),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted || selected == null) return;
+    if (selected == 'pick_student') {
+      await _switchStudent();
+      return;
+    }
+    setState(() {
+      _specialRole = selected;
+      _sendAsStudent = selected == 'student';
+    });
+    if (selected == 'image_narrator') {
+      await _pickImageFromGallery();
+      return;
+    }
+    final label = switch (selected) {
+      'teacher' => l10n.role_teacher,
+      'narrator' => l10n.role_narrator,
+      'narrator_transparent' => l10n.role_narrator_transparent,
+      'reply' => l10n.role_reply,
+      'bond' => l10n.role_bond,
+      _ => l10n.student,
+    };
+    _showNotice(label);
   }
 
   Future<void> _switchStudent() async {
@@ -762,7 +945,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        final screen = MediaQuery.of(dialogContext).size;
+        final screen = MediaQuery.sizeOf(dialogContext);
         return Dialog(
           insetPadding: EdgeInsets.symmetric(
             horizontal: DeviceInfo.pt(20),
@@ -879,8 +1062,39 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     );
   }
 
+  Future<void> _takeMessageScreenshot(MoMessage message) async {
+    final l10n = AppLocalizations.of(context)!;
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    try {
+      final key = _messageCaptureKeys[message.id];
+      final boundary =
+          key?.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) {
+        _showNotice(l10n.screenshot_failed);
+        return;
+      }
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) {
+        _showNotice(l10n.screenshot_failed);
+        return;
+      }
+      final directory = await getTemporaryDirectory();
+      final file = File(
+        '${directory.path}/neonote_message_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+      if (!mounted) return;
+      await _sendImage(file.path, isTeacher: !message.isTeacher);
+    } catch (error) {
+      if (mounted) _showNotice('${l10n.screenshot_failed}: $error');
+    }
+  }
+
   Future<void> _takeScreenshot() async {
     final l10n = AppLocalizations.of(context)!;
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     try {
       final boundary =
           _chatCaptureKey.currentContext?.findRenderObject()
@@ -889,9 +1103,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
         _showNotice(l10n.screenshot_failed);
         return;
       }
-      final image = await boundary.toImage(
-        pixelRatio: MediaQuery.of(context).devicePixelRatio,
-      );
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) {
@@ -903,6 +1115,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
         '${directory.path}/neonote_chat_${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+      if (!mounted) return;
       await _sendImage(file.path, isTeacher: !_sendAsStudent);
     } catch (error) {
       if (mounted) _showNotice('${l10n.screenshot_failed}: $error');
@@ -916,7 +1129,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     final l10n = AppLocalizations.of(context)!;
     final overlay =
         Overlay.of(context).context.findRenderObject() as RenderBox?;
-    final overlaySize = overlay?.size ?? MediaQuery.of(context).size;
+    final overlaySize = overlay?.size ?? MediaQuery.sizeOf(context);
     final left = globalPosition.dx.clamp(8.0, overlaySize.width - 8).toDouble();
     final top = globalPosition.dy.clamp(8.0, overlaySize.height - 8).toDouble();
     final action = await showMenu<String>(
@@ -961,6 +1174,16 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
           ),
         ),
         PopupMenuItem<String>(
+          value: 'screenshot',
+          child: Row(
+            children: [
+              const Icon(Icons.screenshot_monitor),
+              const SizedBox(width: 12),
+              Text(l10n.screenshot_this_message),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
           value: 'delete',
           child: Row(
             children: [
@@ -980,6 +1203,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
         await _changeMessage(message);
       case 'transform':
         _showNotice(l10n.transform_developing);
+      case 'screenshot':
+        await _takeMessageScreenshot(message);
       case 'delete':
         await NoteStore.deleteMessage(
           chatId: widget.chatId,
@@ -1060,7 +1285,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
           builder: (context, setSheetState) {
             return SafeArea(
               child: SizedBox(
-                height: MediaQuery.of(sheetContext).size.height * 0.68,
+                height: MediaQuery.sizeOf(sheetContext).height * 0.68,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -1077,8 +1302,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                     Expanded(
                       child: ReorderableListView.builder(
                         itemCount: messages.length,
-                        onReorder: (oldIndex, newIndex) async {
-                          if (newIndex > oldIndex) newIndex -= 1;
+                        onReorderItem: (oldIndex, newIndex) async {
                           final item = messages.removeAt(oldIndex);
                           messages.insert(newIndex, item);
                           setSheetState(() {});
@@ -1119,38 +1343,6 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     );
   }
 
-  Future<void> _showCustomGreetingIfNeeded() async {
-    if (NoteStore.messages(widget.chatId).isNotEmpty) return;
-    final greeting = NoteStore.getString('mochar_custom_greeting', '').trim();
-    if (greeting.isEmpty) return;
-    final box = Hive.box(themeBox);
-    final shownKey = 'mochar_greeting_shown_${widget.chatId}';
-    if (box.get(shownKey, defaultValue: false) == true) return;
-    await box.put(shownKey, true);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.campaign_outlined),
-        title: Text(
-          l10n.custom_greeting,
-          style: const TextStyle(fontFamily: 'ResourceHanCN'),
-        ),
-        content: Text(
-          greeting,
-          style: const TextStyle(fontFamily: 'ResourceHanCN'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.confirm),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   void dispose() {
     _controller.dispose();
@@ -1162,17 +1354,25 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     _controller.clear();
+    final role = _specialRole;
+    final kind = switch (role) {
+      'narrator' => 'narrator',
+      'narrator_transparent' => 'narrator_transparent',
+      'reply' => 'reply',
+      'bond' => 'bond',
+      _ => 'text',
+    };
+    final isTeacher = role == 'teacher';
     await NoteStore.addMessage(
       chatId: widget.chatId,
       text: text,
-      isTeacher: !_sendAsStudent,
+      isTeacher: isTeacher,
+      kind: kind,
     );
     if (!mounted) return;
-    setState(() {});
+    setState(() => _specialRole = 'teacher');
     _scrollToBottom();
-    // A student message is the student's own turn; only teacher messages ask
-    // DeepSeek to answer in the student's character.
-    if (_sendAsStudent) return;
+    if (role != 'teacher') return;
     final config = DeepseekConfig.load();
     if (config.isActive && !_aiTyping) {
       await _requestAiReply(config);
@@ -1235,16 +1435,134 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   }
 
   void _showAiError(String label, String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$label: $message'),
-          duration: const Duration(seconds: 3),
+    AppToast.show(
+      context,
+      '$label: $message',
+      duration: const Duration(seconds: 3),
+    );
+  }
+
+  Widget _buildMessageContent(
+    MoMessage message,
+    ColorScheme scheme,
+    double radius,
+    Color bubbleColor,
+    Color bubbleText,
+    double emojiSize,
+  ) {
+    final corner = radius < 8 ? 8.0 : radius;
+    if (message.kind == 'narrator' || message.kind == 'narrator_transparent') {
+      final transparent = message.kind == 'narrator_transparent';
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: transparent
+              ? Colors.transparent
+              : scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(corner),
+        ),
+        child: Text(
+          message.text,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'ResourceHanCN',
+            fontSize: DeviceInfo.pt(14),
+            height: 1.45,
+            color: transparent
+                ? scheme.onSurface.withValues(alpha: 0.62)
+                : bubbleText,
+          ),
         ),
       );
+    }
+    if (message.kind == 'reply') {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: bubbleColor.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(corner),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
+        ),
+        child: Text(
+          message.text,
+          style: TextStyle(
+            fontFamily: 'ResourceHanCN',
+            fontSize: DeviceInfo.pt(14),
+            color: bubbleText,
+          ),
+        ),
+      );
+    }
+    if (message.kind == 'bond') {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [scheme.primaryContainer, scheme.secondaryContainer],
+          ),
+          borderRadius: BorderRadius.circular(corner + 4),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.favorite_rounded, color: scheme.primary, size: 20),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                message.text,
+                style: TextStyle(
+                  fontFamily: 'ResourceHanCN',
+                  fontSize: DeviceInfo.pt(14),
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (message.hasImage) {
+      final expression = message.isStudentExpression;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(corner),
+        child: SizedBox(
+          width: expression ? emojiSize : null,
+          height: expression ? emojiSize : null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: expression
+                  ? emojiSize
+                  : MediaQuery.sizeOf(context).width * 0.58,
+              maxHeight: expression ? emojiSize : DeviceInfo.pt(300),
+            ),
+            child: SourceImageView(
+              source: message.imageUrl,
+              fit: expression ? BoxFit.contain : BoxFit.cover,
+              loading: const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+              error: const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Icon(Icons.broken_image_outlined),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return Bubble(
+      text: message.text,
+      color: bubbleColor,
+      textColor: bubbleText,
+      cornerRadius: corner,
+      showTail: true,
+      tailLeft: !message.isTeacher,
+    );
   }
 
   Widget _buildTypingIndicator(ColorScheme scheme) {
@@ -1322,6 +1640,12 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     );
   }
 
+  Future<void> _openChatStyleSettings() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const MoSettingPage()));
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -1376,6 +1700,13 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
             ],
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: l10n.settings,
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: _openChatStyleSettings,
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -1413,6 +1744,10 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                           'mo_emojiSize',
                           130,
                         ).toDouble();
+                        final isNarrator =
+                            message.kind == 'narrator' ||
+                            message.kind == 'narrator_transparent' ||
+                            message.kind == 'narrator_image';
                         final studentAvatarWidget = GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _switchStudent,
@@ -1429,86 +1764,21 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                           behavior: HitTestBehavior.translucent,
                           onLongPressStart: (details) =>
                               _showMessageMenu(message, details.globalPosition),
-                          child: message.hasImage
-                              ? message.isStudentExpression
-                                    ? SizedBox(
-                                        width: emojiSize,
-                                        height: emojiSize,
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            radius < 8 ? 8 : radius,
-                                          ),
-                                          child: SourceImageView(
-                                            source: message.imageUrl,
-                                            fit: BoxFit.contain,
-                                            loading: const Center(
-                                              child: Padding(
-                                                padding: EdgeInsets.all(24),
-                                                child:
-                                                    CircularProgressIndicator(),
-                                              ),
-                                            ),
-                                            error: const Center(
-                                              child: Padding(
-                                                padding: EdgeInsets.all(24),
-                                                child: Icon(
-                                                  Icons.broken_image_outlined,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                                    : Container(
-                                        constraints: BoxConstraints(
-                                          maxWidth:
-                                              MediaQuery.of(
-                                                context,
-                                              ).size.width *
-                                              0.58,
-                                          maxHeight: DeviceInfo.pt(300),
-                                        ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            radius < 8 ? 8 : radius,
-                                          ),
-                                        ),
-                                        clipBehavior: Clip.antiAlias,
-                                        child: SourceImageView(
-                                          source: message.imageUrl,
-                                          fit: BoxFit.contain,
-                                          loading: const Center(
-                                            child: Padding(
-                                              padding: EdgeInsets.all(24),
-                                              child:
-                                                  CircularProgressIndicator(),
-                                            ),
-                                          ),
-                                          error: const Center(
-                                            child: Padding(
-                                              padding: EdgeInsets.all(24),
-                                              child: Icon(
-                                                Icons.broken_image_outlined,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                              : Bubble(
-                                  text: message.text,
-                                  color: bubbleColor,
-                                  textColor: bubbleText,
-                                  cornerRadius: radius < 8 ? 8 : radius,
-                                  showTail: true,
-                                  tailLeft: !isTeacher,
-                                ),
+                          child: _buildMessageContent(
+                            message,
+                            scheme,
+                            radius,
+                            bubbleColor,
+                            bubbleText,
+                            emojiSize,
+                          ),
                         );
                         final messageColumn = Column(
                           crossAxisAlignment: isTeacher
                               ? CrossAxisAlignment.end
                               : CrossAxisAlignment.start,
                           children: [
-                            if (!isTeacher) ...[
+                            if (!isTeacher && !isNarrator) ...[
                               Text(
                                 _studentDisplayName,
                                 style: TextStyle(
@@ -1523,27 +1793,43 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                             content,
                           ],
                         );
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: DeviceInfo.pt(10)),
-                          child: Row(
-                            mainAxisAlignment: isTeacher
-                                ? MainAxisAlignment.end
-                                : MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: isTeacher
-                                ? [
-                                    Expanded(
-                                      child: Align(
-                                        alignment: Alignment.centerRight,
-                                        child: messageColumn,
+                        final captureKey = _messageCaptureKeys.putIfAbsent(
+                          message.id,
+                          GlobalKey.new,
+                        );
+                        return RepaintBoundary(
+                          key: captureKey,
+                          child: Padding(
+                            padding: EdgeInsets.only(bottom: DeviceInfo.pt(10)),
+                            child: Row(
+                              mainAxisAlignment: isTeacher
+                                  ? MainAxisAlignment.end
+                                  : MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: isNarrator
+                                  ? [
+                                      Expanded(
+                                        child: Align(
+                                          alignment: Alignment.center,
+                                          child: messageColumn,
+                                        ),
                                       ),
-                                    ),
-                                  ]
-                                : [
-                                    studentAvatarWidget,
-                                    SizedBox(width: DeviceInfo.pt(8)),
-                                    Expanded(child: messageColumn),
-                                  ],
+                                    ]
+                                  : isTeacher
+                                  ? [
+                                      Expanded(
+                                        child: Align(
+                                          alignment: Alignment.centerRight,
+                                          child: messageColumn,
+                                        ),
+                                      ),
+                                    ]
+                                  : [
+                                      studentAvatarWidget,
+                                      SizedBox(width: DeviceInfo.pt(8)),
+                                      Expanded(child: messageColumn),
+                                    ],
+                            ),
                           ),
                         );
                       },
@@ -1569,27 +1855,20 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                   onPressed: _sendingAttachment ? null : _pickImageFromGallery,
                   icon: const Icon(Icons.image_outlined),
                 ),
-                IconButton(
-                  tooltip: l10n.student,
-                  onPressed: () {
-                    setState(() => _sendAsStudent = !_sendAsStudent);
-                    _showNotice(
-                      _sendAsStudent
-                          ? l10n.current_identity_student
-                          : l10n.current_identity_teacher,
-                    );
-                  },
-                  icon: Icon(
-                    _sendAsStudent ? Icons.school : Icons.school_outlined,
-                    color: _sendAsStudent
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
+                GestureDetector(
+                  onLongPress: _showRoleOptions,
+                  child: IconButton(
+                    tooltip: l10n.add_student,
+                    onPressed: _switchStudent,
+                    icon: Icon(
+                      _specialRole == 'student'
+                          ? Icons.person_add_alt_1
+                          : Icons.record_voice_over_outlined,
+                      color: _specialRole == 'student'
+                          ? null
+                          : Theme.of(context).colorScheme.primary,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.switch_student,
-                  onPressed: _switchStudent,
-                  icon: const Icon(Icons.switch_account_outlined),
                 ),
                 IconButton(
                   tooltip: l10n.screenshot,

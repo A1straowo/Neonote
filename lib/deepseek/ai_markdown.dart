@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:flutter/services.dart';
 
 /// A dependency-free Markdown renderer for DeepSeek replies.
@@ -338,9 +339,7 @@ class _CodeBlock extends _MarkdownBlock {
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: code));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Code copied')),
-                    );
+                    AppToast.show(context, 'Code copied');
                   },
                   icon: const Icon(Icons.copy_all_rounded, size: 18),
                 ),

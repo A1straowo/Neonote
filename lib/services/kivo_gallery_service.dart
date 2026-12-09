@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
@@ -14,7 +15,10 @@ class KivoGalleryService {
   static const int _studentPageSize = 1000;
 
   static List<KivoStudent>? _studentCache;
+  static int _studentCacheAt = 0;
   static final Map<int, List<String>> _galleryCache = <int, List<String>>{};
+  static final Map<int, int> _galleryCacheAt = <int, int>{};
+  static const int _cacheTtlMilliseconds = 6 * 60 * 60 * 1000;
 
   static String _normalizeUrl(String raw) {
     final value = raw.trim();
@@ -32,7 +36,10 @@ class KivoGalleryService {
 
   static Future<List<KivoStudent>> _loadStudents() async {
     final cached = _studentCache;
-    if (cached != null) return cached;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (cached != null && now - _studentCacheAt < _cacheTtlMilliseconds) {
+      return cached;
+    }
 
     final uri = Uri.parse(
       '$_host/api/v1/data/students/?page=1&page_size=$_studentPageSize',
@@ -66,6 +73,7 @@ class KivoGalleryService {
       );
     }
     _studentCache = students;
+    _studentCacheAt = DateTime.now().millisecondsSinceEpoch;
     return students;
   }
 
@@ -121,7 +129,11 @@ class KivoGalleryService {
     );
     if (resolvedId == null) return const <String>[];
     final cached = _galleryCache[resolvedId];
-    if (cached != null) return cached;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (cached != null &&
+        now - (_galleryCacheAt[resolvedId] ?? 0) < _cacheTtlMilliseconds) {
+      return cached;
+    }
 
     final uri = Uri.parse('$_host/api/v1/data/students/$resolvedId/');
     final response = await http.get(uri).timeout(const Duration(seconds: 20));
@@ -158,6 +170,7 @@ class KivoGalleryService {
       }
     }
     _galleryCache[resolvedId] = images;
+    _galleryCacheAt[resolvedId] = DateTime.now().millisecondsSinceEpoch;
     return images;
   }
 }

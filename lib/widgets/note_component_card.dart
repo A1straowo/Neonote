@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart' show DeviceInfo;
 import 'package:neonote/services/platform_media.dart';
@@ -8,6 +8,7 @@ import 'package:neonote/store/note_store.dart';
 import 'package:neonote/widgets/accessible_icon_button.dart';
 import 'package:neonote/widgets/floating_ball.dart';
 import 'package:neonote/widgets/image_source_view.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class NoteComponentCard extends StatelessWidget {
   const NoteComponentCard({
@@ -19,6 +20,7 @@ class NoteComponentCard extends StatelessWidget {
     this.onEditTags,
     this.preview = false,
     this.tagNames,
+    this.compact = false,
   });
 
   final NoteComponent component;
@@ -33,6 +35,9 @@ class NoteComponentCard extends StatelessWidget {
 
   /// true：首页只读缩略预览；false：编辑器内部可编辑。
   final bool preview;
+
+  /// Dense rendering used by multi-column note grids.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -190,10 +195,10 @@ class NoteComponentCard extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                DeviceInfo.pt(16),
-                DeviceInfo.pt(10),
-                DeviceInfo.pt(8),
-                DeviceInfo.pt(14),
+                DeviceInfo.pt(compact ? 12 : 16),
+                DeviceInfo.pt(compact ? 8 : 10),
+                DeviceInfo.pt(compact ? 5 : 8),
+                DeviceInfo.pt(compact ? 10 : 14),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,7 +207,7 @@ class NoteComponentCard extends StatelessWidget {
                     children: [
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: DeviceInfo.pt(9),
+                          horizontal: DeviceInfo.pt(compact ? 7 : 9),
                           vertical: DeviceInfo.pt(4),
                         ),
                         decoration: BoxDecoration(
@@ -214,19 +219,21 @@ class NoteComponentCard extends StatelessWidget {
                           children: [
                             Icon(
                               meta.$1,
-                              size: DeviceInfo.pt(14),
+                              size: DeviceInfo.pt(compact ? 13 : 14),
                               color: accent,
                             ),
-                            SizedBox(width: DeviceInfo.pt(5)),
-                            Text(
-                              meta.$2,
-                              style: TextStyle(
-                                fontFamily: 'ResourceHanCN',
-                                fontSize: DeviceInfo.pt(12),
-                                fontWeight: FontWeight.w500,
-                                color: accent,
+                            if (!compact) ...[
+                              SizedBox(width: DeviceInfo.pt(5)),
+                              Text(
+                                meta.$2,
+                                style: TextStyle(
+                                  fontFamily: 'ResourceHanCN',
+                                  fontSize: DeviceInfo.pt(12),
+                                  fontWeight: FontWeight.w500,
+                                  color: accent,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -254,7 +261,8 @@ class NoteComponentCard extends StatelessWidget {
                           onPressed: onEditTags,
                           tooltip: l10n.label,
                           visualDensity: VisualDensity.compact,
-                          iconSize: DeviceInfo.pt(17),
+                          minSize: compact ? 32 : 48,
+                          iconSize: DeviceInfo.pt(compact ? 15 : 17),
                           icon: Icon(
                             Icons.label_outline,
                             color: scheme.onSurface.withValues(alpha: 0.55),
@@ -264,7 +272,8 @@ class NoteComponentCard extends StatelessWidget {
                         onPressed: onDelete,
                         tooltip: l10n.component_delete,
                         visualDensity: VisualDensity.compact,
-                        iconSize: DeviceInfo.pt(17),
+                        minSize: compact ? 32 : 48,
+                        iconSize: DeviceInfo.pt(compact ? 15 : 17),
                         icon: Icon(
                           Icons.delete_outline,
                           color: scheme.onSurface.withValues(alpha: 0.55),
@@ -284,7 +293,7 @@ class NoteComponentCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: 'ResourceHanCN',
-                              fontSize: DeviceInfo.pt(17),
+                              fontSize: DeviceInfo.pt(compact ? 15 : 17),
                               fontWeight: FontWeight.w600,
                               height: 1.25,
                               color: scheme.onSurface,
@@ -1130,13 +1139,7 @@ class _AudioComponentState extends State<_AudioComponent> {
   }
 
   void _toast(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
-      );
+    AppToast.show(context, message, duration: const Duration(seconds: 1));
   }
 
   Future<void> _toggleRecording() async {

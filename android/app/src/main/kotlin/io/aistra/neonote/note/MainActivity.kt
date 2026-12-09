@@ -53,6 +53,50 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "neonote/app_info",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getAppInfo" -> {
+                    try {
+                        val info = packageManager.getPackageInfo(packageName, 0)
+                        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            info.versionCode.toLong()
+                        }
+                        result.success(
+                            mapOf(
+                                "versionName" to (info.versionName ?: ""),
+                                "versionCode" to code,
+                            ),
+                        )
+                    } catch (error: Exception) {
+                        result.error("app_info_failed", error.message, null)
+                    }
+                }
+                "openUrl" -> {
+                    val url = call.argument<String>("url")
+                    if (url.isNullOrBlank()) {
+                        result.error("invalid_url", "URL is empty", null)
+                    } else {
+                        try {
+                            startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK,
+                                ),
+                            )
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.error("open_url_failed", error.message, null)
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     @Suppress("DEPRECATION")

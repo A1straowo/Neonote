@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dark_theme => 'ダークテーマ';
 
   @override
-  String get the_quick_brown_fox_jumps_over_the_lazy_dog => '素早い茶色のキツネが怠け者の犬を飛び越える';
+  String get the_quick_brown_fox_jumps_over_the_lazy_dog =>
+      '素早い茶色のキツネが怠け者の犬を飛び越える';
 
   @override
   String get save => '保存';
@@ -69,7 +71,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get optimize_storage_subtitle => '未使用のメディアを削除し、ローカルデータベースを圧縮します';
 
   @override
-  String get optimize_storage_confirm => '参照されていないメディア、古いエクスポート、データベースを整理しますか？ノートは保持されます。';
+  String get optimize_storage_confirm =>
+      '参照されていないメディア、古いエクスポート、データベースを整理しますか？ノートは保持されます。';
 
   @override
   String optimize_storage_done(String size) {
@@ -868,7 +871,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get no_student_matches => '一致する生徒はいません';
 
   @override
-  String get ai_image_model_warning => 'このモデルは画像入力に対応していない可能性があります。画像認識には視覚対応モデルに切り替えてください。';
+  String get ai_image_model_warning =>
+      'このモデルは画像入力に対応していない可能性があります。画像認識には視覚対応モデルに切り替えてください。';
 
   @override
   String get select_all_document => '全文を選択';
@@ -1024,4 +1028,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get about_tagline => 'メモやアイデア、会話を静かに残す場所。';
+
+  @override
+  String get add_student => '生徒を追加';
+
+  @override
+  String get choose_role => 'メッセージの役割を選択';
+
+  @override
+  String get role_teacher => '先生';
+
+  @override
+  String get role_narrator => 'ナレーション';
+
+  @override
+  String get role_narrator_transparent => 'ナレーション（透明）';
+
+  @override
+  String get role_image_narrator => '画像ナレーション';
+
+  @override
+  String get role_reply => '返信';
+
+  @override
+  String get role_bond => '絆';
+
+  @override
+  String get momotalK_greeting => 'MomoTalk へようこそ';
+
+  @override
+  String get screenshot_this_message => 'このメッセージを撮影';
+
+  @override
+  String get check_for_updates => 'アップデートを確認';
+
+  @override
+  String get checking_updates => 'アップデートを確認中…';
+
+  @override
+  String get latest_version => '最新バージョンです';
+
+  @override
+  String new_version_available(String version) {
+    return '新しいバージョン $version があります';
+  }
+
+  @override
+  String get update_check_failed => 'アップデートの確認に失敗しました';
+
+  @override
+  String get open_release_page => 'リリースページを開く';
 }

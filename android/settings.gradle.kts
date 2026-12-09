@@ -1,4 +1,4 @@
-pluginManagement {
+﻿pluginManagement {
     val flutterSdkPath =
         run {
             val properties = java.util.Properties()
@@ -13,18 +13,18 @@ pluginManagement {
     repositories {
         google()
         mavenCentral()
-        maven ("https://maven.aliyun.com/repository/public")
-        maven ("https://maven.aliyun.com/repository/google")
-        maven ("https://maven.aliyun.com/repository/gradle-plugin")
-        maven ("https://mirrors.tuna.tsinghua.edu.cn/google/")
-        maven ("https://mirrors.tuna.tsinghua.edu.cn/jcenter/")
+        gradlePluginPortal()
+        maven("https://maven.aliyun.com/repository/public")
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/gradle-plugin")
+        maven("https://mirrors.tuna.tsinghua.edu.cn/google/")
     }
 }
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.1.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.4.0" apply false
+    id("com.android.application") version "9.3.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
 }
 
 include(":app")

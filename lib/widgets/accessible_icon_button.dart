@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Icon button with a mandatory tooltip.
 ///
@@ -16,6 +16,7 @@ class AccessibleIconButton extends StatelessWidget {
     this.color,
     this.iconSize = 22,
     this.visualDensity = VisualDensity.standard,
+    this.minSize = 48,
   });
 
   final String tooltip;
@@ -25,6 +26,7 @@ class AccessibleIconButton extends StatelessWidget {
   final Color? color;
   final double iconSize;
   final VisualDensity visualDensity;
+  final double minSize;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,8 @@ class AccessibleIconButton extends StatelessWidget {
       iconSize: iconSize,
       visualDensity: visualDensity,
       style: IconButton.styleFrom(
-        minimumSize: const Size.square(48),
+        minimumSize: Size.square(minSize),
+        padding: EdgeInsets.all(minSize < 44 ? 6 : 12),
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
       icon: icon,

@@ -1,11 +1,10 @@
-// ignore_for_file: non_constant_identifier_names, deprecated_member_use, use_build_context_synchronously
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class CapsuleStyle1 extends StatefulWidget {
   final int initialIndex;
@@ -35,7 +34,8 @@ class _CapsuleStyle1State extends State<CapsuleStyle1> {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08),
+          color: Theme.of(context).colorScheme.onSurface
+              .withValues(alpha: 0.08),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -240,8 +240,6 @@ class _MoSettingPageState extends State<MoSettingPage> {
       _messageType == 0 ? const Color(0xFF4C5B70) : const Color(0xFF4A80CB);
   Color get _defaultTextColor => Colors.white;
 
-  AppLocalizations? get Applocalizations => AppLocalizations.of(context);
-
   void _loadSettings() {
     _messageType = _box.get('mo_messageType', defaultValue: 0);
     _cornerRadius = _box.get('mo_cornerRadius', defaultValue: 8.0);
@@ -269,8 +267,8 @@ class _MoSettingPageState extends State<MoSettingPage> {
   void _saveSettings() {
     _box.put('mo_messageType', _messageType);
     _box.put('mo_cornerRadius', _cornerRadius);
-    _box.put(_dialogColorKey, _dialogColor.value);
-    _box.put(_textColorKey, _textColor.value);
+    _box.put(_dialogColorKey, _dialogColor.toARGB32());
+    _box.put(_textColorKey, _textColor.toARGB32());
     _box.put('mo_emojiSize', _emojiSize);
   }
 
@@ -347,7 +345,7 @@ class _MoSettingPageState extends State<MoSettingPage> {
   }
 
   String _colorToHex(Color color) {
-    return '#${color.value.toRadixString(16).padLeft(8, '0').substring(2)}';
+    return '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
   }
 
   Color? _tryHexToColor(String hex) {
@@ -379,7 +377,6 @@ class _MoSettingPageState extends State<MoSettingPage> {
               onColorChanged: (color) {
                 setDialogState(() => tempColor = color);
               },
-              showLabel: true,
               pickerAreaHeightPercent: 0.8,
             ),
           ),
@@ -409,8 +406,7 @@ class _MoSettingPageState extends State<MoSettingPage> {
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (bool didPop) async {
-        if (didPop) return;
+      onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (didPop) return;
         await _tryPop();
       },
@@ -597,7 +593,8 @@ class _MoSettingPageState extends State<MoSettingPage> {
               '${_cornerRadius.round()}px',
               style: TextStyle(
                 fontSize: DeviceInfo.pt(14),
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -610,9 +607,8 @@ class _MoSettingPageState extends State<MoSettingPage> {
               disabledThumbRadius: 10,
             ),
             activeTrackColor: Theme.of(context).colorScheme.primary,
-            inactiveTrackColor: Theme.of(
-              context,
-            ).colorScheme.onSurface.withOpacity(0.2),
+            inactiveTrackColor: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: 0.2),
             trackShape: const RoundedRectSliderTrackShape(),
             thumbColor: Theme.of(context).colorScheme.primary,
           ),
@@ -677,9 +673,8 @@ class _MoSettingPageState extends State<MoSettingPage> {
                 color: _tryHexToColor(controller.text) ?? fallback,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.2),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.2),
                 ),
               ),
             ),
@@ -735,10 +730,9 @@ class _MoSettingPageState extends State<MoSettingPage> {
             onPressed: () {
               _hasChanged = false;
               _saveSettings();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppLocalizations.of(context)!.settings_saved),
-                ),
+              AppToast.show(
+                context,
+                AppLocalizations.of(context)!.settings_saved,
               );
             },
             style: ElevatedButton.styleFrom(
@@ -771,7 +765,7 @@ class _MoSettingPageState extends State<MoSettingPage> {
                   ],
                 ),
               );
-              if (!mounted) return;
+              if (!mounted || !context.mounted) return;
               if (confirm != true) return;
               setState(() {
                 _dialogColor = _defaultDialogColor;
@@ -784,12 +778,9 @@ class _MoSettingPageState extends State<MoSettingPage> {
               });
               _saveSettings();
               _hasChanged = false;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    AppLocalizations.of(context)!.defaults_restored,
-                  ),
-                ),
+              AppToast.show(
+                context,
+                AppLocalizations.of(context)!.defaults_restored,
               );
             },
             style: OutlinedButton.styleFrom(

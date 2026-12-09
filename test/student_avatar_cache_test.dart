@@ -70,9 +70,8 @@ void main() {
 
   test('avatar cache removes legacy entries and caps the file count', () async {
     for (var i = 0; i < 8; i++) {
-      await File(
-        '${tempDirectory.path}/legacy_$i.img',
-      ).writeAsBytes(const <int>[1, 2, 3]);
+      await File('${tempDirectory.path}/legacy_$i.img')
+          .writeAsBytes(const <int>[1, 2, 3]);
     }
     final freshTemp = File('${tempDirectory.path}/fresh.tmp');
     await freshTemp.writeAsBytes(const <int>[1]);
@@ -82,9 +81,8 @@ void main() {
       DateTime.now().subtract(const Duration(hours: 2)),
     );
     for (var i = 0; i < 210; i++) {
-      await File(
-        '${tempDirectory.path}/avatar_${i}_v2.jpg',
-      ).writeAsBytes(const <int>[1, 2, 3]);
+      await File('${tempDirectory.path}/avatar_${i}_v2.jpg')
+          .writeAsBytes(const <int>[1, 2, 3]);
     }
 
     final cache = StudentAvatarCache(
@@ -121,9 +119,8 @@ void main() {
   });
 
   test('avatar cache clear removes cached files', () async {
-    await File(
-      '${tempDirectory.path}/avatar_v2.jpg',
-    ).writeAsBytes(const <int>[1, 2, 3]);
+    await File('${tempDirectory.path}/avatar_v2.jpg')
+        .writeAsBytes(const <int>[1, 2, 3]);
     final cache = StudentAvatarCache(
       directoryProvider: () async => tempDirectory,
       client: MockClient((_) async => http.Response('', 404)),

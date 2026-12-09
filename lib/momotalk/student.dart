@@ -1,9 +1,8 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:neonote/l10n/app_localizations.dart';
@@ -13,6 +12,7 @@ import 'package:neonote/services/platform_media.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/widgets/cached_student_avatar.dart';
 import 'package:neonote/widgets/image_source_view.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -397,9 +397,8 @@ class CustomStudentRepository {
         return;
       } catch (_) {}
     }
-    await Hive.box(
-      themeBox,
-    ).put(_builtInHiveKey, students.map((item) => item.toMap()).toList());
+    await Hive.box(themeBox)
+        .put(_builtInHiveKey, students.map((item) => item.toMap()).toList());
   }
 
   static List<CustomStudent> _loadFromHive() {
@@ -414,9 +413,8 @@ class CustomStudentRepository {
 
   static List<BuiltInStudent> _loadBuiltInsFromHive() {
     try {
-      final raw = Hive.box(
-        themeBox,
-      ).get(_builtInHiveKey, defaultValue: <dynamic>[]);
+      final raw = Hive.box(themeBox)
+          .get(_builtInHiveKey, defaultValue: <dynamic>[]);
       if (raw is List) {
         return raw.whereType<Map>().map(BuiltInStudent.fromMap).toList();
       }
@@ -438,7 +436,8 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
   List<CustomStudent> _customStudents = <CustomStudent>[];
   bool _customLoading = true;
   Future<List<BuiltInStudent>>? _builtInFuture;
-  static const int _builtInDataVersion = 4;
+  static const int _builtInDataVersion = 5;
+  static const int _builtInRefreshIntervalHours = 6;
 
   @override
   void initState() {
@@ -484,22 +483,51 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
   Future<List<BuiltInStudent>> _loadBuiltInStudents({
     bool forceRefresh = false,
   }) async {
-    if (!forceRefresh) {
-      final cached = await CustomStudentRepository.loadBuiltIns();
-      final rawVersion = Hive.box(
-        themeBox,
-      ).get('built_in_data_version', defaultValue: 0);
-      final cachedVersion = rawVersion is int
-          ? rawVersion
-          : (rawVersion is num ? rawVersion.toInt() : 0);
-      if (cached.isNotEmpty && cachedVersion >= _builtInDataVersion) {
-        return cached;
+    final box = Hive.box(themeBox);
+    final cached = await CustomStudentRepository.loadBuiltIns();
+    final rawVersion = box.get('built_in_data_version', defaultValue: 0);
+    final cachedVersion = rawVersion is int
+        ? rawVersion
+        : (rawVersion is num ? rawVersion.toInt() : 0);
+    final lastSync = (box.get('built_in_last_sync', defaultValue: 0) as num)
+        .toInt();
+    final isStale =
+        DateTime.now().millisecondsSinceEpoch - lastSync >
+        _builtInRefreshIntervalHours * 60 * 60 * 1000;
+
+    if (!forceRefresh &&
+        cached.isNotEmpty &&
+        cachedVersion >= _builtInDataVersion) {
+      if (isStale) {
+        unawaited(_syncBuiltInsInBackground());
       }
+      return cached;
     }
     final students = await _fetchBuiltInStudents();
     await CustomStudentRepository.saveBuiltIns(students);
-    await Hive.box(themeBox).put('built_in_data_version', _builtInDataVersion);
+    await box.put('built_in_data_version', _builtInDataVersion);
+    await box.put('built_in_last_sync', DateTime.now().millisecondsSinceEpoch);
     return students;
+  }
+
+  Future<void> _syncBuiltInsInBackground() async {
+    try {
+      final students = await _fetchBuiltInStudents();
+      await CustomStudentRepository.saveBuiltIns(students);
+      final box = Hive.box(themeBox);
+      await box.put('built_in_data_version', _builtInDataVersion);
+      await box.put(
+        'built_in_last_sync',
+        DateTime.now().millisecondsSinceEpoch,
+      );
+      if (mounted) {
+        setState(
+          () => _builtInFuture = Future<List<BuiltInStudent>>.value(students),
+        );
+      }
+    } catch (_) {
+      // Keep the cached roster when the game data source is unreachable.
+    }
   }
 
   void _refreshBuiltIns() {
@@ -762,7 +790,8 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
             ),
             Divider(
               height: 1,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.1),
             ),
             Expanded(
               child:
@@ -832,7 +861,8 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
               Icon(
                 Icons.person_add_alt_1,
                 size: DeviceInfo.pt(52),
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.4),
               ),
               SizedBox(height: DeviceInfo.pt(12)),
               Text(
@@ -840,9 +870,8 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'ResourceHanCN',
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.6),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.6),
                 ),
               ),
             ],
@@ -925,7 +954,7 @@ class _AvatarCircle extends StatelessWidget {
           children: [
             Expanded(
               child: Material(
-                color: colorScheme.onSurface.withOpacity(0.06),
+                color: colorScheme.onSurface.withValues(alpha: 0.06),
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -964,12 +993,12 @@ class _AvatarCircle extends StatelessWidget {
     if (firstChar == null) {
       return Icon(
         Icons.question_mark,
-        color: colorScheme.onSurface.withOpacity(0.6),
+        color: colorScheme.onSurface.withValues(alpha: 0.6),
         size: 28,
       );
     }
     return Container(
-      color: colorScheme.primary.withOpacity(0.16),
+      color: colorScheme.primary.withValues(alpha: 0.16),
       alignment: Alignment.center,
       child: Text(
         firstChar,
@@ -1047,13 +1076,7 @@ class _AddCustomStudentDialogState extends State<_AddCustomStudentDialog> {
   }
 
   void _toast(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
-      );
+    AppToast.show(context, message, duration: const Duration(seconds: 1));
   }
 
   @override
@@ -1118,7 +1141,7 @@ class _AddCustomStudentDialogState extends State<_AddCustomStudentDialog> {
                   width: DeviceInfo.pt(84),
                   height: DeviceInfo.pt(84),
                   decoration: BoxDecoration(
-                    color: colorScheme.onSurface.withOpacity(0.06),
+                    color: colorScheme.onSurface.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -1126,14 +1149,14 @@ class _AddCustomStudentDialogState extends State<_AddCustomStudentDialog> {
                       ? Icon(
                           Icons.person,
                           size: DeviceInfo.pt(48),
-                          color: colorScheme.onSurface.withOpacity(0.4),
+                          color: colorScheme.onSurface.withValues(alpha: 0.4),
                         )
                       : SourceImageView(
                           source: _avatarUrl,
                           fit: BoxFit.cover,
                           error: Icon(
                             Icons.broken_image_outlined,
-                            color: colorScheme.onSurface.withOpacity(0.4),
+                            color: colorScheme.onSurface.withValues(alpha: 0.4),
                           ),
                         ),
                 ),
@@ -1163,8 +1186,7 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '圣园', 'ja': '聖園'},
     givenNames: <String, String>{'zh': '未花', 'ja': 'ミカ'},
     fullNames: <String, String>{'zh': '圣园未花', 'ja': '聖園ミカ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E5%9C%A3%E5%9B%AD%E6%9C%AA%E8%8A%B1/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E5%9C%A3%E5%9B%AD%E6%9C%AA%E8%8A%B1/avatar.png',
   ),
   BuiltInStudent(
     id: 76,
@@ -1174,8 +1196,7 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '小鸟游', 'ja': '小鳥遊'},
     givenNames: <String, String>{'zh': '星野', 'ja': 'ホシノ'},
     fullNames: <String, String>{'zh': '小鸟游星野', 'ja': '小鳥遊ホシノ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E5%B0%8F%E9%B8%9F%E6%B8%B8%20%E6%98%9F%E9%87%8E/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E5%B0%8F%E9%B8%9F%E6%B8%B8%20%E6%98%9F%E9%87%8E/avatar.png',
   ),
   BuiltInStudent(
     id: 86,
@@ -1185,8 +1206,7 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '砂狼', 'ja': '砂狼'},
     givenNames: <String, String>{'zh': '白子', 'ja': 'シロコ'},
     fullNames: <String, String>{'zh': '砂狼白子', 'ja': '砂狼シロコ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E7%A0%82%E7%8B%BC%20%E7%99%BD%E5%AD%90/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E7%A0%82%E7%8B%BC%20%E7%99%BD%E5%AD%90/avatar.png',
   ),
   BuiltInStudent(
     id: 85,
@@ -1196,8 +1216,7 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '奥空', 'ja': '奥空'},
     givenNames: <String, String>{'zh': '绫音', 'ja': 'アヤネ'},
     fullNames: <String, String>{'zh': '奥空绫音', 'ja': '奥空アヤネ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E5%A5%A5%E7%A9%BA%20%E7%BB%AB%E9%9F%B3/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E5%A5%A5%E7%A9%BA%20%E7%BB%AB%E9%9F%B3/avatar.png',
   ),
   BuiltInStudent(
     id: 78,
@@ -1207,8 +1226,7 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '十六夜', 'ja': '十六夜'},
     givenNames: <String, String>{'zh': '野宫', 'ja': 'ノノミ'},
     fullNames: <String, String>{'zh': '十六夜野宫', 'ja': '十六夜ノノミ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E5%8D%81%E5%85%AD%E5%A4%9C%20%E9%87%8E%E5%AE%AB/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E5%8D%81%E5%85%AD%E5%A4%9C%20%E9%87%8E%E5%AE%AB/avatar.png',
   ),
   BuiltInStudent(
     id: 71,
@@ -1218,7 +1236,6 @@ const List<BuiltInStudent> _fallbackBuiltInStudents = <BuiltInStudent>[
     familyNames: <String, String>{'zh': '空崎', 'ja': '空崎'},
     givenNames: <String, String>{'zh': '日奈', 'ja': 'ヒナ'},
     fullNames: <String, String>{'zh': '空崎日奈', 'ja': '空崎ヒナ'},
-    avatarUrl:
-        'https://static.kivo.wiki/images/students/%E7%A9%BA%E5%B4%8E%20%E6%97%A5%E5%A5%88/avatar.png',
+    avatarUrl: 'https://static.kivo.wiki/images/students/%E7%A9%BA%E5%B4%8E%20%E6%97%A5%E5%A5%88/avatar.png',
   ),
 ];

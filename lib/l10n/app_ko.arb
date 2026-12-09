@@ -407,5 +407,28 @@
   "regenerate_confirm": "이 답글을 다시 생성할까요?",
   "remove_following_messages": "컨텍스트가 변경되므로 이 답글 이후의 메시지가 삭제됩니다.",
   "edit_message_hint": "메시지 텍스트 편집",
-  "about_tagline": "메모와 아이디어, 대화를 차분히 담는 공간."
+  "about_tagline": "메모와 아이디어, 대화를 차분히 담는 공간.",
+  "add_student": "학생 추가",
+  "choose_role": "메시지 역할 선택",
+  "role_teacher": "선생님",
+  "role_narrator": "나레이션",
+  "role_narrator_transparent": "나레이션(투명)",
+  "role_image_narrator": "이미지 나레이션",
+  "role_reply": "답장",
+  "role_bond": "인연",
+  "momotalK_greeting": "MomoTalk에 오신 것을 환영합니다",
+  "screenshot_this_message": "이 메시지 캡처",
+  "check_for_updates": "업데이트 확인",
+  "checking_updates": "업데이트 확인 중…",
+  "latest_version": "최신 버전입니다",
+  "new_version_available": "새 버전 {version} 사용 가능",
+  "@new_version_available": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_check_failed": "업데이트 확인 실패",
+  "open_release_page": "릴리스 페이지 열기"
 }

@@ -407,5 +407,28 @@
   "regenerate_confirm": "¿Regenerar esta respuesta?",
   "remove_following_messages": "Los mensajes posteriores a esta respuesta se eliminarán porque cambia el contexto.",
   "edit_message_hint": "Editar el texto del mensaje",
-  "about_tagline": "Un lugar tranquilo para notas, ideas y conversaciones."
+  "about_tagline": "Un lugar tranquilo para notas, ideas y conversaciones.",
+  "add_student": "Añadir estudiante",
+  "choose_role": "Elegir rol del mensaje",
+  "role_teacher": "Profesor",
+  "role_narrator": "Narrador",
+  "role_narrator_transparent": "Narrador (transparente)",
+  "role_image_narrator": "Narrador con imagen",
+  "role_reply": "Respuesta",
+  "role_bond": "Vínculo",
+  "momotalK_greeting": "Bienvenido a MomoTalk",
+  "screenshot_this_message": "Capturar este mensaje",
+  "check_for_updates": "Buscar actualizaciones",
+  "checking_updates": "Buscando actualizaciones…",
+  "latest_version": "Ya tienes la última versión",
+  "new_version_available": "Nueva versión {version} disponible",
+  "@new_version_available": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_check_failed": "Error al buscar actualizaciones",
+  "open_release_page": "Abrir página de versión"
 }

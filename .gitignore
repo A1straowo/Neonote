@@ -41,3 +41,8 @@ app.*.map.json
 /tmp_test/
 /android/build/
 /android/.kotlin/
+# Local convenience APK copies (release/ contains the versioned assets)
+/Neonote-android*.apk
+
+# Versioned APK assets are built by CI and attached to GitHub Releases
+/release/*.apk

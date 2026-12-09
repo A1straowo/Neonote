@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dark_theme => 'Тёмная тема';
 
   @override
-  String get the_quick_brown_fox_jumps_over_the_lazy_dog => 'Быстрая коричневая лиса прыгает через ленивую собаку';
+  String get the_quick_brown_fox_jumps_over_the_lazy_dog =>
+      'Быстрая коричневая лиса прыгает через ленивую собаку';
 
   @override
   String get save => 'Сохранить';
@@ -66,10 +68,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get optimize_storage => 'Оптимизировать хранилище';
 
   @override
-  String get optimize_storage_subtitle => 'Удалить неиспользуемые медиафайлы и сжать локальную базу данных';
+  String get optimize_storage_subtitle =>
+      'Удалить неиспользуемые медиафайлы и сжать локальную базу данных';
 
   @override
-  String get optimize_storage_confirm => 'Удалить неиспользуемые медиафайлы, старые копии экспорта и сжать базу данных? Заметки останутся.';
+  String get optimize_storage_confirm =>
+      'Удалить неиспользуемые медиафайлы, старые копии экспорта и сжать базу данных? Заметки останутся.';
 
   @override
   String optimize_storage_done(String size) {
@@ -328,7 +332,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clear_cache_confirm => 'Очистить кэш? Заметки сохранятся.';
 
   @override
-  String get clear_config_confirm => 'Очистить настройки? Все параметры сбросятся.';
+  String get clear_config_confirm =>
+      'Очистить настройки? Все параметры сбросятся.';
 
   @override
   String get clear_success => 'Очищено';
@@ -442,7 +447,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ai_inserted_to_note => 'Вставлено в заметки';
 
   @override
-  String get ai_welcome => 'Спросите что угодно. Я также могу помочь с заметками.';
+  String get ai_welcome =>
+      'Спросите что угодно. Я также могу помочь с заметками.';
 
   @override
   String get deepseek_disabled => 'ИИ отключён';
@@ -478,7 +484,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get close => 'Закрыть';
 
   @override
-  String get ai_image_added => 'Изображение добавлено. DeepSeek распознает его после отправки.';
+  String get ai_image_added =>
+      'Изображение добавлено. DeepSeek распознает его после отправки.';
 
   @override
   String get stop_recording => 'Остановить запись';
@@ -540,7 +547,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get text_color => 'Цвет текста';
 
   @override
-  String get current_sentence_only => 'Применяется только к текущему предложению';
+  String get current_sentence_only =>
+      'Применяется только к текущему предложению';
 
   @override
   String get apply_label => 'Применить';
@@ -585,7 +593,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get background_image_missing => 'Фоновое изображение не найдено';
 
   @override
-  String get cannot_read_background => 'Не удалось прочитать фоновое изображение';
+  String get cannot_read_background =>
+      'Не удалось прочитать фоновое изображение';
 
   @override
   String get crop_background => 'Обрезать фоновое изображение';
@@ -603,7 +612,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zoom => 'Масштаб';
 
   @override
-  String get crop_hint => 'Изображение автоматически заполняет заметку; обрезка меняет акцент.';
+  String get crop_hint =>
+      'Изображение автоматически заполняет заметку; обрезка меняет акцент.';
 
   @override
   String get use_original => 'Использовать оригинал';
@@ -734,7 +744,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exit_unsaved_title => 'Несохранённые изменения';
 
   @override
-  String get exit_unsaved_message => 'Обнаружены несохранённые изменения. Сохранить перед выходом?';
+  String get exit_unsaved_message =>
+      'Обнаружены несохранённые изменения. Сохранить перед выходом?';
 
   @override
   String get discard => 'Отменить';
@@ -763,7 +774,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gallery_load_failed => 'Не удалось загрузить галерею портретов';
 
   @override
-  String get gallery_not_found => 'Не найдены варианты портрета для этого студента';
+  String get gallery_not_found =>
+      'Не найдены варианты портрета для этого студента';
 
   @override
   String get portrait_variants => 'Варианты портрета';
@@ -790,7 +802,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enter_new_message => 'Введите новое сообщение';
 
   @override
-  String get not_enough_messages => 'Недостаточно сообщений для изменения порядка';
+  String get not_enough_messages =>
+      'Недостаточно сообщений для изменения порядка';
 
   @override
   String get drag_to_reorder => 'Перетащите сообщения для изменения порядка';
@@ -868,7 +881,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get no_student_matches => 'Нет подходящих студентов';
 
   @override
-  String get ai_image_model_warning => 'Эта модель может не поддерживать изображения. Для распознавания выберите модель со зрением.';
+  String get ai_image_model_warning =>
+      'Эта модель может не поддерживать изображения. Для распознавания выберите модель со зрением.';
 
   @override
   String get select_all_document => 'Выделить весь текст';
@@ -909,13 +923,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get save_failed_retrying => 'Не удалось сохранить. Изменения сохранены и будут повторены.';
+  String get save_failed_retrying =>
+      'Не удалось сохранить. Изменения сохранены и будут повторены.';
 
   @override
   String get recovery_draft_found => 'Найден несохранённый черновик';
 
   @override
-  String get recovery_draft_message => 'Есть черновик восстановления из прошлого сеанса. Восстановить?';
+  String get recovery_draft_message =>
+      'Есть черновик восстановления из прошлого сеанса. Восстановить?';
 
   @override
   String get open_menu => 'Открыть меню';
@@ -939,13 +955,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get search_empty_title => 'Введите запрос для поиска';
 
   @override
-  String get search_empty_message => 'Поиск по заголовкам, тексту, пунктам списка и тегам.';
+  String get search_empty_message =>
+      'Поиск по заголовкам, тексту, пунктам списка и тегам.';
 
   @override
   String get search_no_results_title => 'Совпадений не найдено';
 
   @override
-  String get search_no_results_message => 'Попробуйте более короткий запрос или снимите фильтр по тегу.';
+  String get search_no_results_message =>
+      'Попробуйте более короткий запрос или снимите фильтр по тегу.';
 
   @override
   String get search_clear => 'Очистить поиск';
@@ -974,13 +992,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get export_markdown => 'Копировать заметки как Markdown';
 
   @override
-  String get export_markdown_subtitle => 'Копировать все активные заметки в буфер обмена';
+  String get export_markdown_subtitle =>
+      'Копировать все активные заметки в буфер обмена';
 
   @override
   String get export_backup => 'Сохранить резервную копию JSON';
 
   @override
-  String get export_backup_subtitle => 'Сохранить заметки, теги, чаты и диалоги ИИ';
+  String get export_backup_subtitle =>
+      'Сохранить заметки, теги, чаты и диалоги ИИ';
 
   @override
   String get export_markdown_done => 'Заметки скопированы в буфер обмена';
@@ -1017,11 +1037,62 @@ class AppLocalizationsRu extends AppLocalizations {
   String get regenerate_confirm => 'Сгенерировать этот ответ заново?';
 
   @override
-  String get remove_following_messages => 'Сообщения после этого ответа будут удалены, так как контекст изменится.';
+  String get remove_following_messages =>
+      'Сообщения после этого ответа будут удалены, так как контекст изменится.';
 
   @override
   String get edit_message_hint => 'Редактировать текст сообщения';
 
   @override
   String get about_tagline => 'Тихое место для заметок, идей и разговоров.';
+
+  @override
+  String get add_student => 'Добавить ученика';
+
+  @override
+  String get choose_role => 'Выбрать роль сообщения';
+
+  @override
+  String get role_teacher => 'Учитель';
+
+  @override
+  String get role_narrator => 'Рассказчик';
+
+  @override
+  String get role_narrator_transparent => 'Рассказчик (прозрачный)';
+
+  @override
+  String get role_image_narrator => 'Рассказчик с изображением';
+
+  @override
+  String get role_reply => 'Ответ';
+
+  @override
+  String get role_bond => 'Связь';
+
+  @override
+  String get momotalK_greeting => 'Добро пожаловать в MomoTalk';
+
+  @override
+  String get screenshot_this_message => 'Снимок этого сообщения';
+
+  @override
+  String get check_for_updates => 'Проверить обновления';
+
+  @override
+  String get checking_updates => 'Проверка обновлений…';
+
+  @override
+  String get latest_version => 'Установлена последняя версия';
+
+  @override
+  String new_version_available(String version) {
+    return 'Доступна новая версия $version';
+  }
+
+  @override
+  String get update_check_failed => 'Не удалось проверить обновления';
+
+  @override
+  String get open_release_page => 'Открыть страницу релиза';
 }

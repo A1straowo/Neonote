@@ -407,5 +407,28 @@
   "regenerate_confirm": "この返信を再生成しますか？",
   "remove_following_messages": "コンテキストが変わるため、この返信より後のメッセージは削除されます。",
   "edit_message_hint": "メッセージを編集",
-  "about_tagline": "メモやアイデア、会話を静かに残す場所。"
+  "about_tagline": "メモやアイデア、会話を静かに残す場所。",
+  "add_student": "生徒を追加",
+  "choose_role": "メッセージの役割を選択",
+  "role_teacher": "先生",
+  "role_narrator": "ナレーション",
+  "role_narrator_transparent": "ナレーション（透明）",
+  "role_image_narrator": "画像ナレーション",
+  "role_reply": "返信",
+  "role_bond": "絆",
+  "momotalK_greeting": "MomoTalk へようこそ",
+  "screenshot_this_message": "このメッセージを撮影",
+  "check_for_updates": "アップデートを確認",
+  "checking_updates": "アップデートを確認中…",
+  "latest_version": "最新バージョンです",
+  "new_version_available": "新しいバージョン {version} があります",
+  "@new_version_available": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_check_failed": "アップデートの確認に失敗しました",
+  "open_release_page": "リリースページを開く"
 }

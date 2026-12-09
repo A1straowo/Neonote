@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:flutter/services.dart';
 
 import '../widgets/accessible_icon_button.dart';
@@ -39,14 +40,10 @@ class AiMessageActions extends StatelessWidget {
     try {
       await Clipboard.setData(ClipboardData(text: content));
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(copiedMessage)));
+      AppToast.show(context, copiedMessage);
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(copyFailedMessage)));
+      AppToast.show(context, copyFailedMessage);
     }
   }
 

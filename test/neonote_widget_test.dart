@@ -1,9 +1,9 @@
-// ignore_for_file: deprecated_member_use
-
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/deepseek/ai_chat_page.dart';
@@ -350,9 +350,7 @@ void main() {
     }
   });
 
-  testWidgets('custom greeting is an info dialog, not a chat message', (
-    tester,
-  ) async {
+  testWidgets('custom greeting appears when entering MomoTalk', (tester) async {
     await Hive.box(themeBox).put('mochar_custom_greeting', '欢迎回来');
     await NoteStore.ensureGroups();
     final chat = await NoteStore.addChat(
@@ -361,8 +359,6 @@ void main() {
     );
 
     await tester.pumpWidget(_wrap(const MoHomePage()));
-    await _pump(tester);
-    await tester.tap(find.text('测试学生'));
     await _pump(tester);
 
     expect(find.text('自定义问候语'), findsOneWidget);

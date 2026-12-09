@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
+import 'package:neonote/services/app_update_service.dart';
 import 'package:neonote/ui/app_layout.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
-  static const String _version = '1.0.1';
+  static const String _version = '1.0.6';
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +78,8 @@ class AboutPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 _buildLicenseCard(context, l10n, scheme),
+                const SizedBox(height: 12),
+                _UpdateCard(currentVersion: _version),
                 const SizedBox(height: 36),
                 Text(
                   '© 2026 筱梦碎星',
@@ -344,4 +348,155 @@ Widget _iconBadge(ColorScheme scheme, IconData icon) {
     ),
     child: Icon(icon, size: 22, color: scheme.onPrimaryContainer),
   );
+}
+
+class _UpdateCard extends StatefulWidget {
+  const _UpdateCard({required this.currentVersion});
+
+  final String currentVersion;
+
+  @override
+  State<_UpdateCard> createState() => _UpdateCardState();
+}
+
+class _UpdateCardState extends State<_UpdateCard> {
+  bool _checking = false;
+  AppReleaseInfo? _latest;
+  bool _failed = false;
+  String _currentVersion = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _currentVersion = widget.currentVersion;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadVersionAndCheck();
+    });
+  }
+
+  Future<void> _loadVersionAndCheck() async {
+    final version = await AppUpdateService.currentVersionName();
+    if (!mounted) return;
+    if (version != null && version.isNotEmpty) {
+      setState(() => _currentVersion = version);
+    }
+    await _check(showToast: false);
+  }
+
+  bool get _hasUpdate =>
+      _latest != null &&
+      AppUpdateService.isNewerVersion(
+        latest: _latest!.version,
+        current: _currentVersion,
+      );
+
+  Future<void> _check({bool showToast = true}) async {
+    if (_checking) return;
+    setState(() {
+      _checking = true;
+      _failed = false;
+    });
+    final latest = await AppUpdateService.checkLatestRelease();
+    if (!mounted) return;
+    setState(() {
+      _latest = latest;
+      _failed = latest == null;
+      _checking = false;
+    });
+    if (!showToast) return;
+    final l10n = AppLocalizations.of(context)!;
+    if (latest == null) {
+      AppToast.show(context, l10n.update_check_failed);
+    } else if (_hasUpdate) {
+      await AppUpdateService.openReleasePage(latest.releaseUrl);
+    } else {
+      AppToast.show(context, l10n.latest_version);
+    }
+  }
+
+  Future<void> _handleTap() async {
+    if (_hasUpdate) {
+      final opened = await AppUpdateService.openReleasePage(
+        _latest!.releaseUrl,
+      );
+      if (!opened && mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        AppToast.show(context, l10n.update_check_failed);
+      }
+      return;
+    }
+    await _check();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final title = _checking
+        ? l10n.checking_updates
+        : _hasUpdate
+        ? l10n.new_version_available(_latest!.version)
+        : _failed
+        ? l10n.update_check_failed
+        : l10n.latest_version;
+    final subtitle = _hasUpdate
+        ? l10n.open_release_page
+        : l10n.check_for_updates;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _checking ? null : _handleTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
+            children: [
+              _iconBadge(scheme, Icons.system_update_alt_rounded),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontFamily: 'ResourceHanCN',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontFamily: 'ResourceHanCN',
+                        fontSize: 13,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_checking)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(
+                  _hasUpdate
+                      ? Icons.open_in_new_rounded
+                      : Icons.refresh_rounded,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

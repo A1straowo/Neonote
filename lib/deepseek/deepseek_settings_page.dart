@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart' show DeviceInfo;
 import 'package:neonote/services/deepseek_service.dart';
 import 'package:neonote/ui/app_layout.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 /// 设置 - 通用 - Deepseek Harness 配置页。
 class DeepseekSettingsPage extends StatefulWidget {
@@ -58,13 +59,7 @@ class _DeepseekSettingsPageState extends State<DeepseekSettingsPage> {
   }
 
   void _toast(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    AppToast.show(context, message);
   }
 
   Future<void> _save() async {

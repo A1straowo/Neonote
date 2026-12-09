@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:neonote/widgets/app_toast.dart';
 import 'package:flutter/services.dart';
 
 /// Actions available from a single chat message.
@@ -20,8 +21,7 @@ class AiMessageActionLabels {
     this.deleteTitle = 'Delete this message?',
     this.deleteBody = 'This message will be removed from the conversation.',
     this.regenerateTitle = 'Regenerate this reply?',
-    this.removeFollowingBody =
-        'Messages after this reply will be removed because the context changes.',
+    this.removeFollowingBody = 'Messages after this reply will be removed because the context changes.',
     this.copyFailed = 'Could not copy message',
     this.editHint = 'Edit message text',
   });
@@ -123,14 +123,10 @@ Future<void> copyAiMessageText(
   try {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(copiedMessage)));
+    AppToast.show(context, copiedMessage);
   } catch (_) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(labels.copyFailed)));
+    AppToast.show(context, labels.copyFailed);
   }
 }
 

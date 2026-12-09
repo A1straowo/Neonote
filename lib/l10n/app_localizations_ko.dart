@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dark_theme => '다크 테마';
 
   @override
-  String get the_quick_brown_fox_jumps_over_the_lazy_dog => '빠른 갈색 여우가 게으른 개를 뛰어넘는다';
+  String get the_quick_brown_fox_jumps_over_the_lazy_dog =>
+      '빠른 갈색 여우가 게으른 개를 뛰어넘는다';
 
   @override
   String get save => '저장';
@@ -69,7 +71,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get optimize_storage_subtitle => '사용하지 않는 미디어를 정리하고 로컬 데이터베이스를 압축합니다';
 
   @override
-  String get optimize_storage_confirm => '참조되지 않는 미디어, 이전 내보내기 사본을 삭제하고 데이터베이스를 압축할까요? 노트는 유지됩니다.';
+  String get optimize_storage_confirm =>
+      '참조되지 않는 미디어, 이전 내보내기 사본을 삭제하고 데이터베이스를 압축할까요? 노트는 유지됩니다.';
 
   @override
   String optimize_storage_done(String size) {
@@ -868,7 +871,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get no_student_matches => '일치하는 학생이 없습니다';
 
   @override
-  String get ai_image_model_warning => '이 모델은 이미지 입력을 지원하지 않을 수 있습니다. 이미지 인식에는 비전 지원 모델로 전환하세요.';
+  String get ai_image_model_warning =>
+      '이 모델은 이미지 입력을 지원하지 않을 수 있습니다. 이미지 인식에는 비전 지원 모델로 전환하세요.';
 
   @override
   String get select_all_document => '전체 텍스트 선택';
@@ -1024,4 +1028,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get about_tagline => '메모와 아이디어, 대화를 차분히 담는 공간.';
+
+  @override
+  String get add_student => '학생 추가';
+
+  @override
+  String get choose_role => '메시지 역할 선택';
+
+  @override
+  String get role_teacher => '선생님';
+
+  @override
+  String get role_narrator => '나레이션';
+
+  @override
+  String get role_narrator_transparent => '나레이션(투명)';
+
+  @override
+  String get role_image_narrator => '이미지 나레이션';
+
+  @override
+  String get role_reply => '답장';
+
+  @override
+  String get role_bond => '인연';
+
+  @override
+  String get momotalK_greeting => 'MomoTalk에 오신 것을 환영합니다';
+
+  @override
+  String get screenshot_this_message => '이 메시지 캡처';
+
+  @override
+  String get check_for_updates => '업데이트 확인';
+
+  @override
+  String get checking_updates => '업데이트 확인 중…';
+
+  @override
+  String get latest_version => '최신 버전입니다';
+
+  @override
+  String new_version_available(String version) {
+    return '새 버전 $version 사용 가능';
+  }
+
+  @override
+  String get update_check_failed => '업데이트 확인 실패';
+
+  @override
+  String get open_release_page => '릴리스 페이지 열기';
 }

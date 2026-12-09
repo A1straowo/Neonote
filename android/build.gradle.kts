@@ -1,5 +1,11 @@
 allprojects {
     repositories {
+        maven {
+            url = uri(rootProject.file("local_maven"))
+        }
+        maven {
+            url = uri(rootProject.file("local_flutter_maven"))
+        }
         maven("https://maven.aliyun.com/repository/public")
         maven("https://maven.aliyun.com/repository/google")
         maven("https://maven.aliyun.com/repository/gradle-plugin")

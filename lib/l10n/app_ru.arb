@@ -407,5 +407,28 @@
   "regenerate_confirm": "Сгенерировать этот ответ заново?",
   "remove_following_messages": "Сообщения после этого ответа будут удалены, так как контекст изменится.",
   "edit_message_hint": "Редактировать текст сообщения",
-  "about_tagline": "Тихое место для заметок, идей и разговоров."
+  "about_tagline": "Тихое место для заметок, идей и разговоров.",
+  "add_student": "Добавить ученика",
+  "choose_role": "Выбрать роль сообщения",
+  "role_teacher": "Учитель",
+  "role_narrator": "Рассказчик",
+  "role_narrator_transparent": "Рассказчик (прозрачный)",
+  "role_image_narrator": "Рассказчик с изображением",
+  "role_reply": "Ответ",
+  "role_bond": "Связь",
+  "momotalK_greeting": "Добро пожаловать в MomoTalk",
+  "screenshot_this_message": "Снимок этого сообщения",
+  "check_for_updates": "Проверить обновления",
+  "checking_updates": "Проверка обновлений…",
+  "latest_version": "Установлена последняя версия",
+  "new_version_available": "Доступна новая версия {version}",
+  "@new_version_available": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_check_failed": "Не удалось проверить обновления",
+  "open_release_page": "Открыть страницу релиза"
 }

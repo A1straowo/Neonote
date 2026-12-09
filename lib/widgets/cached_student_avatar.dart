@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/services/student_avatar_cache.dart';
 
 /// Shows a student portrait from the persistent cache. The first time an avatar

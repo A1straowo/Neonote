@@ -1,9 +1,9 @@
-// ignore_for_file: deprecated_member_use
-
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:neonote/l10n/app_localizations.dart';
@@ -151,7 +151,7 @@ void main() {
 
       expect(find.byTooltip('表情'), findsOneWidget);
       expect(find.byTooltip('图片'), findsOneWidget);
-      expect(find.byTooltip('学生'), findsOneWidget);
+      expect(find.byTooltip('添加学生'), findsOneWidget);
       expect(find.byTooltip('截图'), findsOneWidget);
     },
   );
@@ -174,20 +174,18 @@ void main() {
     expect(NoteStore.components().single.text, 'saved silently');
   });
 
-  testWidgets(
-    'AI composer exposes camera, gallery, voice, model, reasoning and modes',
-    (tester) async {
-      await tester.pumpWidget(_wrap(const AiChatPage()));
-      await tester.pumpAndSettle();
+  testWidgets('AI composer exposes camera, gallery, voice and mode selection', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(const AiChatPage()));
+    await tester.pumpAndSettle();
 
-      expect(find.byTooltip('拍照'), findsOneWidget);
-      expect(find.byTooltip('相册'), findsOneWidget);
-      expect(find.byTooltip('语音'), findsOneWidget);
-      expect(find.byIcon(Icons.memory), findsOneWidget);
-      expect(find.byIcon(Icons.psychology_outlined), findsOneWidget);
-      expect(find.text('标准模式'), findsOneWidget);
-    },
-  );
+    expect(find.byTooltip('拍照'), findsOneWidget);
+    expect(find.byTooltip('相册'), findsOneWidget);
+    expect(find.byTooltip('语音'), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.text('标准模式'), findsOneWidget);
+  });
 
   testWidgets('long pressing a chat message opens the rounded action menu', (
     tester,

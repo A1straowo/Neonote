@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1024,4 +1025,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get about_tagline => '记录灵感、整理便签，与想法安静对话。';
+
+  @override
+  String get add_student => '添加学生';
+
+  @override
+  String get choose_role => '选择消息角色';
+
+  @override
+  String get role_teacher => '老师';
+
+  @override
+  String get role_narrator => '旁白';
+
+  @override
+  String get role_narrator_transparent => '旁白（透明）';
+
+  @override
+  String get role_image_narrator => '图片旁白';
+
+  @override
+  String get role_reply => '回复';
+
+  @override
+  String get role_bond => '羁绊';
+
+  @override
+  String get momotalK_greeting => '欢迎来到 MomoTalk';
+
+  @override
+  String get screenshot_this_message => '截屏此消息';
+
+  @override
+  String get check_for_updates => '检查更新';
+
+  @override
+  String get checking_updates => '正在检查更新…';
+
+  @override
+  String get latest_version => '当前已是最新版本';
+
+  @override
+  String new_version_available(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get update_check_failed => '检查更新失败';
+
+  @override
+  String get open_release_page => '打开 Release 页面';
 }

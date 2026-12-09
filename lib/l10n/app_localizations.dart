@@ -66,7 +66,8 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,7 +75,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -86,12 +88,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -100,7 +103,7 @@ abstract class AppLocalizations {
     Locale('ja'),
     Locale('ko'),
     Locale('ru'),
-    Locale('zh')
+    Locale('zh'),
   ];
 
   /// No description provided for @note.
@@ -2064,9 +2067,106 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A quiet place for notes, ideas and conversations.'**
   String get about_tagline;
+
+  /// No description provided for @add_student.
+  ///
+  /// In en, this message translates to:
+  /// **'Add student'**
+  String get add_student;
+
+  /// No description provided for @choose_role.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose message role'**
+  String get choose_role;
+
+  /// No description provided for @role_teacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get role_teacher;
+
+  /// No description provided for @role_narrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrator'**
+  String get role_narrator;
+
+  /// No description provided for @role_narrator_transparent.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrator (transparent)'**
+  String get role_narrator_transparent;
+
+  /// No description provided for @role_image_narrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Image narrator'**
+  String get role_image_narrator;
+
+  /// No description provided for @role_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get role_reply;
+
+  /// No description provided for @role_bond.
+  ///
+  /// In en, this message translates to:
+  /// **'Bond'**
+  String get role_bond;
+
+  /// No description provided for @momotalK_greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to MomoTalk'**
+  String get momotalK_greeting;
+
+  /// No description provided for @screenshot_this_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot this message'**
+  String get screenshot_this_message;
+
+  /// No description provided for @check_for_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get check_for_updates;
+
+  /// No description provided for @checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get checking_updates;
+
+  /// No description provided for @latest_version.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get latest_version;
+
+  /// No description provided for @new_version_available.
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version} available'**
+  String new_version_available(String version);
+
+  /// No description provided for @update_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed'**
+  String get update_check_failed;
+
+  /// No description provided for @open_release_page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open release page'**
+  String get open_release_page;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2075,29 +2175,40 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'es', 'ja', 'ko', 'ru', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'en',
+    'es',
+    'ja',
+    'ko',
+    'ru',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'es': return AppLocalizationsEs();
-    case 'ja': return AppLocalizationsJa();
-    case 'ko': return AppLocalizationsKo();
-    case 'ru': return AppLocalizationsRu();
-    case 'zh': return AppLocalizationsZh();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

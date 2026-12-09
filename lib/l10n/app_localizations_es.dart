@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dark_theme => 'Tema oscuro';
 
   @override
-  String get the_quick_brown_fox_jumps_over_the_lazy_dog => 'El zorro marrón rápido salta sobre el perro perezoso';
+  String get the_quick_brown_fox_jumps_over_the_lazy_dog =>
+      'El zorro marrón rápido salta sobre el perro perezoso';
 
   @override
   String get save => 'Guardar';
@@ -66,10 +68,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get optimize_storage => 'Optimizar almacenamiento';
 
   @override
-  String get optimize_storage_subtitle => 'Elimina multimedia sin usar y compacta la base de datos local';
+  String get optimize_storage_subtitle =>
+      'Elimina multimedia sin usar y compacta la base de datos local';
 
   @override
-  String get optimize_storage_confirm => '¿Eliminar archivos multimedia sin referencia, copias de exportación antiguas y compactar la base de datos? Las notas se conservan.';
+  String get optimize_storage_confirm =>
+      '¿Eliminar archivos multimedia sin referencia, copias de exportación antiguas y compactar la base de datos? Las notas se conservan.';
 
   @override
   String optimize_storage_done(String size) {
@@ -122,7 +126,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get restore_defaults => 'Restaurar valores predeterminados';
 
   @override
-  String get restore_confirm => '¿Restaurar todos los ajustes a los valores predeterminados?';
+  String get restore_confirm =>
+      '¿Restaurar todos los ajustes a los valores predeterminados?';
 
   @override
   String get defaults_restored => 'Valores predeterminados restaurados';
@@ -328,7 +333,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clear_cache_confirm => 'Borrar la caché? Tus notas se conservan.';
 
   @override
-  String get clear_config_confirm => 'Borrar la configuración? Todo volverá a los valores predeterminados.';
+  String get clear_config_confirm =>
+      'Borrar la configuración? Todo volverá a los valores predeterminados.';
 
   @override
   String get clear_success => 'Borrado';
@@ -442,7 +448,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ai_inserted_to_note => 'Insertado en notas';
 
   @override
-  String get ai_welcome => 'Pregúntame lo que quieras. También puedo ayudarte a escribir notas.';
+  String get ai_welcome =>
+      'Pregúntame lo que quieras. También puedo ayudarte a escribir notas.';
 
   @override
   String get deepseek_disabled => 'La IA está desactivada';
@@ -478,7 +485,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get close => 'Cerrar';
 
   @override
-  String get ai_image_added => 'Imagen añadida. DeepSeek la reconocerá al enviarla.';
+  String get ai_image_added =>
+      'Imagen añadida. DeepSeek la reconocerá al enviarla.';
 
   @override
   String get stop_recording => 'Detener grabación';
@@ -603,7 +611,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zoom => 'Zoom';
 
   @override
-  String get crop_hint => 'La imagen llena la nota automáticamente; recorta para ajustar el área focal.';
+  String get crop_hint =>
+      'La imagen llena la nota automáticamente; recorta para ajustar el área focal.';
 
   @override
   String get use_original => 'Usar original';
@@ -673,7 +682,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get select_tags => 'Seleccionar etiquetas';
 
   @override
-  String get create_tag_first => 'Primero crea una etiqueta en la página Etiquetas';
+  String get create_tag_first =>
+      'Primero crea una etiqueta en la página Etiquetas';
 
   @override
   String get delete_component_confirm => '¿Eliminar este componente de nota?';
@@ -734,7 +744,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exit_unsaved_title => 'Cambios sin guardar';
 
   @override
-  String get exit_unsaved_message => 'Se detectaron cambios sin guardar. ¿Guardar antes de salir?';
+  String get exit_unsaved_message =>
+      'Se detectaron cambios sin guardar. ¿Guardar antes de salir?';
 
   @override
   String get discard => 'Descartar';
@@ -763,7 +774,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gallery_load_failed => 'No se pudo cargar la galería de retratos';
 
   @override
-  String get gallery_not_found => 'No se encontraron variantes de retrato para este estudiante';
+  String get gallery_not_found =>
+      'No se encontraron variantes de retrato para este estudiante';
 
   @override
   String get portrait_variants => 'Variantes de retrato';
@@ -781,7 +793,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get message_transform => 'Transformar';
 
   @override
-  String get transform_developing => 'La función de transformación estará disponible pronto';
+  String get transform_developing =>
+      'La función de transformación estará disponible pronto';
 
   @override
   String get edit_message => 'Editar mensaje';
@@ -790,7 +803,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enter_new_message => 'Introduce el nuevo mensaje';
 
   @override
-  String get not_enough_messages => 'No hay suficientes mensajes para reordenar';
+  String get not_enough_messages =>
+      'No hay suficientes mensajes para reordenar';
 
   @override
   String get drag_to_reorder => 'Arrastra los mensajes para reordenar';
@@ -868,7 +882,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get no_student_matches => 'No hay estudiantes coincidentes';
 
   @override
-  String get ai_image_model_warning => 'Este modelo puede no admitir imágenes. Cambia a un modelo con visión para reconocerlas.';
+  String get ai_image_model_warning =>
+      'Este modelo puede no admitir imágenes. Cambia a un modelo con visión para reconocerlas.';
 
   @override
   String get select_all_document => 'Seleccionar todo el texto';
@@ -909,13 +924,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get save_failed_retrying => 'No se pudo guardar. Los cambios se conservan y se reintentarán.';
+  String get save_failed_retrying =>
+      'No se pudo guardar. Los cambios se conservan y se reintentarán.';
 
   @override
   String get recovery_draft_found => 'Se encontró un borrador sin guardar';
 
   @override
-  String get recovery_draft_message => 'Hay un borrador de recuperación de la sesión anterior. ¿Restaurarlo?';
+  String get recovery_draft_message =>
+      'Hay un borrador de recuperación de la sesión anterior. ¿Restaurarlo?';
 
   @override
   String get open_menu => 'Abrir menú';
@@ -939,13 +956,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get search_empty_title => 'Escribe para buscar';
 
   @override
-  String get search_empty_message => 'Busca títulos, texto, elementos de lista y etiquetas.';
+  String get search_empty_message =>
+      'Busca títulos, texto, elementos de lista y etiquetas.';
 
   @override
   String get search_no_results_title => 'No hay notas coincidentes';
 
   @override
-  String get search_no_results_message => 'Prueba una palabra más corta o quita el filtro de etiqueta.';
+  String get search_no_results_message =>
+      'Prueba una palabra más corta o quita el filtro de etiqueta.';
 
   @override
   String get search_clear => 'Borrar búsqueda';
@@ -974,13 +993,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get export_markdown => 'Copiar notas como Markdown';
 
   @override
-  String get export_markdown_subtitle => 'Copiar todas las notas activas al portapapeles';
+  String get export_markdown_subtitle =>
+      'Copiar todas las notas activas al portapapeles';
 
   @override
   String get export_backup => 'Guardar copia JSON';
 
   @override
-  String get export_backup_subtitle => 'Guardar notas, etiquetas, chats y conversaciones de IA';
+  String get export_backup_subtitle =>
+      'Guardar notas, etiquetas, chats y conversaciones de IA';
 
   @override
   String get export_markdown_done => 'Notas copiadas al portapapeles';
@@ -1011,17 +1032,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete_message_confirm => '¿Eliminar este mensaje?';
 
   @override
-  String get delete_message_body => 'Este mensaje se eliminará de la conversación.';
+  String get delete_message_body =>
+      'Este mensaje se eliminará de la conversación.';
 
   @override
   String get regenerate_confirm => '¿Regenerar esta respuesta?';
 
   @override
-  String get remove_following_messages => 'Los mensajes posteriores a esta respuesta se eliminarán porque cambia el contexto.';
+  String get remove_following_messages =>
+      'Los mensajes posteriores a esta respuesta se eliminarán porque cambia el contexto.';
 
   @override
   String get edit_message_hint => 'Editar el texto del mensaje';
 
   @override
-  String get about_tagline => 'Un lugar tranquilo para notas, ideas y conversaciones.';
+  String get about_tagline =>
+      'Un lugar tranquilo para notas, ideas y conversaciones.';
+
+  @override
+  String get add_student => 'Añadir estudiante';
+
+  @override
+  String get choose_role => 'Elegir rol del mensaje';
+
+  @override
+  String get role_teacher => 'Profesor';
+
+  @override
+  String get role_narrator => 'Narrador';
+
+  @override
+  String get role_narrator_transparent => 'Narrador (transparente)';
+
+  @override
+  String get role_image_narrator => 'Narrador con imagen';
+
+  @override
+  String get role_reply => 'Respuesta';
+
+  @override
+  String get role_bond => 'Vínculo';
+
+  @override
+  String get momotalK_greeting => 'Bienvenido a MomoTalk';
+
+  @override
+  String get screenshot_this_message => 'Capturar este mensaje';
+
+  @override
+  String get check_for_updates => 'Buscar actualizaciones';
+
+  @override
+  String get checking_updates => 'Buscando actualizaciones…';
+
+  @override
+  String get latest_version => 'Ya tienes la última versión';
+
+  @override
+  String new_version_available(String version) {
+    return 'Nueva versión $version disponible';
+  }
+
+  @override
+  String get update_check_failed => 'Error al buscar actualizaciones';
+
+  @override
+  String get open_release_page => 'Abrir página de versión';
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/momotalk/student.dart';
 import 'package:neonote/store/note_store.dart';
 

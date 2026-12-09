@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:neonote/deepseek/api_error_formatter.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
 

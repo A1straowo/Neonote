@@ -1,10 +1,9 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:neonote/l10n/app_localizations.dart';
 import 'package:neonote/main.dart';
 import 'package:neonote/store/note_store.dart';
 import 'package:neonote/widgets/floating_ball.dart';
+import 'package:neonote/widgets/app_toast.dart';
 
 class TagPage extends StatelessWidget {
   const TagPage({super.key});
@@ -92,13 +91,7 @@ class TagPage extends StatelessWidget {
   }
 
   void _toast(BuildContext context, String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
-      );
+    AppToast.show(context, message, duration: const Duration(seconds: 1));
   }
 
   @override
