@@ -142,10 +142,10 @@ The latest version is **v1.0.9**.
 <summary><strong>SHA-256 checksums for v1.0.9</strong></summary>
 
 ```text
-d8f954e763cac6d001fa4616b16101930eb822e4fa5a37bc291fb751627ba38b  Neonote-1.0.9-arm64-v8a.apk
-ded5e5fba9ce58ce0ba7b9bc76f0b043e0e44b222dda62559ef774c2b1c103ea  Neonote-1.0.9-armeabi-v7a.apk
-86b68037a2c19fec96a512225a63cd0ba3cef7402498e305c08987e3145a1d12  Neonote-1.0.9-x86_64.apk
-09c4c348ad5464b7f92efcd0d14fe3a41e7d350421ce5196a3a18f04c06b49e9  Neonote-1.0.9-universal.apk
+b69ccddd8553087f1cbf1cd448225f7b8a2aed135df0a7335eb19d05179a207f  Neonote-1.0.9-arm64-v8a.apk
+cb4df08ccc40d92798dfb580ba4b587fb5af67d6b7ef267c1a992304602c5ae7  Neonote-1.0.9-armeabi-v7a.apk
+abafd02ea3faa57f4288fe3e129d6761d1f7fc1e3170f22d3d71c3ce7bdc08b5  Neonote-1.0.9-x86_64.apk
+bf6ca8704f466f38bfe192b69fd065ea4e9ecc992466c20e0dd3803b0928ac52  Neonote-1.0.9-universal.apk
 ```
 
 </details>
@@ -313,10 +313,10 @@ Neonote 是一款以 Android 为主、坚持本地优先的 Flutter 创作型笔
 <summary><strong>v1.0.9 SHA-256 校验值</strong></summary>
 
 ```text
-d8f954e763cac6d001fa4616b16101930eb822e4fa5a37bc291fb751627ba38b  Neonote-1.0.9-arm64-v8a.apk
-ded5e5fba9ce58ce0ba7b9bc76f0b043e0e44b222dda62559ef774c2b1c103ea  Neonote-1.0.9-armeabi-v7a.apk
-86b68037a2c19fec96a512225a63cd0ba3cef7402498e305c08987e3145a1d12  Neonote-1.0.9-x86_64.apk
-09c4c348ad5464b7f92efcd0d14fe3a41e7d350421ce5196a3a18f04c06b49e9  Neonote-1.0.9-universal.apk
+b69ccddd8553087f1cbf1cd448225f7b8a2aed135df0a7335eb19d05179a207f  Neonote-1.0.9-arm64-v8a.apk
+cb4df08ccc40d92798dfb580ba4b587fb5af67d6b7ef267c1a992304602c5ae7  Neonote-1.0.9-armeabi-v7a.apk
+abafd02ea3faa57f4288fe3e129d6761d1f7fc1e3170f22d3d71c3ce7bdc08b5  Neonote-1.0.9-x86_64.apk
+bf6ca8704f466f38bfe192b69fd065ea4e9ecc992466c20e0dd3803b0928ac52  Neonote-1.0.9-universal.apk
 ```
 
 </details>
