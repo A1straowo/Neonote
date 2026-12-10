@@ -1095,4 +1095,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get open_release_page => 'Открыть страницу релиза';
+
+  @override
+  String get ai_mode_standard_desc =>
+      'Сбалансированные ответы для повседневного общения.';
+
+  @override
+  String get ai_mode_minimal_desc =>
+      'Более короткие и прямые ответы без лишних пояснений.';
 }

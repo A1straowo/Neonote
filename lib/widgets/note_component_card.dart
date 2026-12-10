@@ -180,19 +180,7 @@ class NoteComponentCard extends StatelessWidget {
           container: true,
           label: semanticLabel,
           child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  accent.withValues(alpha: 0.075),
-                  scheme.surface.withValues(alpha: 0.015),
-                ],
-              ),
-              border: Border(
-                left: BorderSide(color: accent, width: DeviceInfo.pt(3)),
-              ),
-            ),
+            color: Colors.transparent,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 DeviceInfo.pt(compact ? 12 : 16),
@@ -471,7 +459,7 @@ class NoteComponentCard extends StatelessWidget {
         if (imagePaths.isEmpty) {
           return _emptyPreview(context, Icons.image_outlined, l10n.no_images);
         }
-        return Stack(
+        final preview = Stack(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(DeviceInfo.pt(12)),
@@ -516,6 +504,26 @@ class NoteComponentCard extends StatelessWidget {
                   ),
                 ),
               ),
+          ],
+        );
+        final body = component.text.trim();
+        if (body.isEmpty) return preview;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            preview,
+            SizedBox(height: DeviceInfo.pt(8)),
+            Text(
+              body.replaceAll(RegExp(r'\s+'), ' '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'ResourceHanCN',
+                fontSize: DeviceInfo.pt(14),
+                height: 1.35,
+                color: scheme.onSurface.withValues(alpha: 0.78),
+              ),
+            ),
           ],
         );
       case NoteComponentType.audio:

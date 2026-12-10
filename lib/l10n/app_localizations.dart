@@ -2163,6 +2163,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open release page'**
   String get open_release_page;
+
+  /// No description provided for @ai_mode_standard_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced responses for everyday chat.'**
+  String get ai_mode_standard_desc;
+
+  /// No description provided for @ai_mode_minimal_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter, direct answers with less elaboration.'**
+  String get ai_mode_minimal_desc;
 }
 
 class _AppLocalizationsDelegate

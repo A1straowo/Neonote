@@ -1,19 +1,30 @@
-# Neonote 1.0.7
+# Neonote 1.0.8
 
 Package: `io.aistra.neonote.note`  
-versionName: `1.0.7`  
-versionCode: `2008`
+versionName: `1.0.8`  
+versionCode: `2009`
+
+## UI fixes
+
+- Removed the extra highlighted accent border from note cards.
+- Reworked the text toolbar so formatting controls fit in one non-scrollable row.
+- Gave the insert toolbar a stable order and a single-row layout.
+- Image-note workbench now supports editable body text alongside images.
+- DeepSeek mode selection opens in a dialog consistent with DeepSeek settings.
+- Color-scheme controls in Interface settings now match the theme segmented control.
+- Moved the student search bar to a floating bottom row; refresh now uses a refresh icon to its right.
+- Drawing canvas treats two-finger input as pan/zoom instead of drawing stray strokes.
 
 ## MomoTalk student fixes
 
-- Bundled the complete 518-entry student roster so the picker stays complete even when the Kivo Wiki API is unreachable.
-- Removed the default-skin-only filter and now include student variants with localized variant labels.
-- Avatar downloads are limited to four concurrent requests, resized off the UI isolate and cached on disk, reducing scroll jank.
-- Student display names now update live when surname visibility, name order or name language changes.
-- Corrected MomoTalk attribution: it is an unofficial fan-inspired local chat sandbox using third-party character data, not an official Blue Archive service.
+- Bundled the complete 518-entry student roster so the picker stays complete offline.
+- Include student variants and localized variant labels.
+- Student avatars use bounded concurrency, off-isolate image processing and persistent caching.
+- Student-name settings update live across MomoTalk.
+- Corrected the MomoTalk attribution and fan-content notice.
 
 ## Verification
 
 - `flutter analyze`: no issues
-- `flutter test`: 49 tests passed
+- `flutter test`: 52 tests passed
 - APKs are debug-signed test builds. Production distributions should be re-signed.

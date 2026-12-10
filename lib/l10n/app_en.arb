@@ -486,5 +486,7 @@
     }
   },
   "update_check_failed": "Update check failed",
-  "open_release_page": "Open release page"
+  "open_release_page": "Open release page",
+  "ai_mode_standard_desc": "Balanced responses for everyday chat.",
+  "ai_mode_minimal_desc": "Shorter, direct answers with less elaboration."
 }

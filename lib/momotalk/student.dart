@@ -612,6 +612,15 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
     });
   }
 
+  Future<void> _refreshCurrentTab() async {
+    if (_tabIndex == 0) {
+      _refreshBuiltIns();
+    } else {
+      setState(() => _customLoading = true);
+      await _loadCustomStudents();
+    }
+  }
+
   Future<List<BuiltInStudent>> _fetchBuiltInStudents() async {
     try {
       final students = <BuiltInStudent>[];
@@ -811,34 +820,6 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
             },
           ),
           SizedBox(height: DeviceInfo.pt(8)),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: DeviceInfo.pt(16)),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.search_students,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.clear,
-                        onPressed: _searchController.clear,
-                        icon: const Icon(Icons.close),
-                      ),
-                filled: true,
-                fillColor: colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.45,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              ),
-            ),
-          ),
-          SizedBox(height: DeviceInfo.pt(8)),
           Expanded(
             child: IndexedStack(
               index: _tabIndex,
@@ -855,6 +836,53 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
               child: const Icon(Icons.person_add_alt_1),
             )
           : null,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            DeviceInfo.pt(16),
+            DeviceInfo.pt(6),
+            DeviceInfo.pt(12),
+            DeviceInfo.pt(10),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: l10n.search_students,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: l10n.clear,
+                            onPressed: _searchController.clear,
+                            icon: const Icon(Icons.close),
+                          ),
+                    filled: true,
+                    fillColor: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.45,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+              SizedBox(width: DeviceInfo.pt(8)),
+              IconButton.filledTonal(
+                tooltip: l10n.refresh,
+                onPressed: _refreshCurrentTab,
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -903,14 +931,6 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _refreshBuiltIns,
-                    tooltip: AppLocalizations.of(context)!.retry,
-                    icon: Icon(
-                      Icons.qr_code_scanner,
-                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],

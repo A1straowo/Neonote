@@ -333,7 +333,6 @@ class GeneralMenuGroup extends StatefulWidget {
 
 class _GeneralMenuGroup extends State<GeneralMenuGroup> {
   bool _autoSave = false;
-  bool _themeMenuOpen = false;
 
   @override
   void initState() {
@@ -344,19 +343,6 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
   @override
   void dispose() {
     super.dispose();
-  }
-
-  String _getThemeName(String mode, BuildContext context) {
-    switch (mode) {
-      case 'default':
-        return AppLocalizations.of(context)!.default_color_scheme;
-      case 'momotalk':
-        return 'Momotalk';
-      case 'custom':
-        return AppLocalizations.of(context)!.custom_color;
-      default:
-        return AppLocalizations.of(context)!.default_color_scheme;
-    }
   }
 
   Widget _buildFittedMenuText(
@@ -381,31 +367,6 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                 fontSize: 16,
               ),
         ),
-      ),
-    );
-  }
-
-  PopupMenuItem<String> _buildThemeMenuItem(
-    BuildContext context, {
-    required String value,
-    required String label,
-    required bool selected,
-  }) {
-    return PopupMenuItem<String>(
-      value: value,
-      child: Row(
-        children: [
-          if (selected)
-            Icon(
-              Icons.check,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          else
-            const SizedBox(width: 16),
-          const SizedBox(width: 8),
-          Text(label),
-        ],
       ),
     );
   }
@@ -457,7 +418,6 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
     final currentMode = themeProvider.themeMode;
-    final currentThemeName = _getThemeName(currentMode, context);
     final bool isMomotalk = currentMode == 'momotalk';
     final scaleProvider = context.watch<ScaleProvider>();
 
@@ -552,102 +512,53 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                   ),
                 ),
 
-                PopupMenuButton<String>(
-                  initialValue: currentMode,
-                  position: PopupMenuPosition.under,
-                  offset: const Offset(25, -5),
-                  padding: EdgeInsets.zero,
-                  borderRadius: BorderRadius.circular(16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                ListTile(
+                  contentPadding: const EdgeInsets.all(12),
+                  leading: FaIcon(
+                    FontAwesomeIcons.palette,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  color: Theme.of(context).colorScheme.surface,
-                  elevation: 50,
-                  popUpAnimationStyle: const AnimationStyle(
-                    duration: Duration(milliseconds: 220),
-                    reverseDuration: Duration(milliseconds: 160),
-                    curve: Curves.easeOutCubic,
-                    reverseCurve: Curves.easeInCubic,
+                  title: _buildFittedMenuText(
+                    AppLocalizations.of(context)!.color_scheme,
                   ),
-                  onOpened: () {
-                    if (mounted) {
-                      setState(() => _themeMenuOpen = true);
-                    }
-                  },
-                  onCanceled: () {
-                    if (mounted) {
-                      setState(() => _themeMenuOpen = false);
-                    }
-                  },
-                  onSelected: (value) {
-                    if (mounted) {
-                      setState(() => _themeMenuOpen = false);
-                    }
-                    if (value == 'default') {
-                      themeProvider.setThemeMode('default');
-                    } else if (value == 'momotalk') {
-                      themeProvider.setThemeMode('momotalk');
-                    } else if (value == 'custom') {
-                      _pickCustomColor(context);
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    _buildThemeMenuItem(
-                      context,
-                      value: 'default',
-                      label: AppLocalizations.of(context)!.default_color_scheme,
-                      selected: currentMode == 'default',
-                    ),
-                    _buildThemeMenuItem(
-                      context,
-                      value: 'momotalk',
-                      label: 'Momotalk',
-                      selected: currentMode == 'momotalk',
-                    ),
-                    _buildThemeMenuItem(
-                      context,
-                      value: 'custom',
-                      label: AppLocalizations.of(context)!.custom_color,
-                      selected: currentMode == 'custom',
-                    ),
-                  ],
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(12),
-                    leading: FaIcon(
-                      FontAwesomeIcons.palette,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    title: Row(
-                      children: [
-                        Expanded(
-                          child: _buildFittedMenuText(
-                            AppLocalizations.of(context)!.color_scheme,
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment<String>(
+                          value: 'default',
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: Text(
+                            AppLocalizations.of(context)!.default_color_scheme,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: _buildFittedMenuText(
-                            currentThemeName,
-                            alignment: Alignment.centerRight,
-                            style: TextStyle(
-                              fontFamily: 'ResourceHanCN',
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: 0.6),
-                              fontSize: 14,
-                            ),
+                        const ButtonSegment<String>(
+                          value: 'momotalk',
+                          icon: Icon(Icons.chat_bubble_outline_rounded),
+                          label: Text('MomoTalk'),
+                        ),
+                        ButtonSegment<String>(
+                          value: 'custom',
+                          icon: const Icon(Icons.colorize_outlined),
+                          label: Text(
+                            AppLocalizations.of(context)!.custom_color,
                           ),
                         ),
                       ],
-                    ),
-                    trailing: AnimatedRotation(
-                      turns: _themeMenuOpen ? 0.5 : 0.0,
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      child: FaIcon(
-                        FontAwesomeIcons.chevronDown,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 16,
-                      ),
+                      selected: {currentMode},
+                      showSelectedIcon: false,
+                      expandedInsets: EdgeInsets.zero,
+                      onSelectionChanged: (selection) {
+                        if (selection.isEmpty) return;
+                        final value = selection.first;
+                        if (value == 'default') {
+                          themeProvider.setThemeMode('default');
+                        } else if (value == 'momotalk') {
+                          themeProvider.setThemeMode('momotalk');
+                        } else if (value == 'custom') {
+                          _pickCustomColor(context);
+                        }
+                      },
                     ),
                   ),
                 ),

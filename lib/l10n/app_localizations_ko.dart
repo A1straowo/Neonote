@@ -1078,4 +1078,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get open_release_page => '릴리스 페이지 열기';
+
+  @override
+  String get ai_mode_standard_desc => '일상 대화에 적합한 균형 잡힌 응답입니다.';
+
+  @override
+  String get ai_mode_minimal_desc => '더 짧고 직접적인 답변으로 설명을 줄입니다.';
 }

@@ -1093,4 +1093,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get open_release_page => 'Open release page';
+
+  @override
+  String get ai_mode_standard_desc => 'Balanced responses for everyday chat.';
+
+  @override
+  String get ai_mode_minimal_desc =>
+      'Shorter, direct answers with less elaboration.';
 }

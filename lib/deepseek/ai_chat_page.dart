@@ -231,51 +231,38 @@ class _AiChatPageState extends State<AiChatPage> with WidgetsBindingObserver {
   }
 
   Future<void> _showModePicker(AppLocalizations l10n) async {
-    final selected = await showAdaptiveSurface<String>(
+    final selected = await showDialog<String>(
       context: context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final scheme = Theme.of(context).colorScheme;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              DeviceInfo.pt(20),
-              DeviceInfo.pt(8),
-              DeviceInfo.pt(20),
-              DeviceInfo.pt(20),
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(
+          l10n.deepseek_harness,
+          style: const TextStyle(
+            fontFamily: 'ResourceHanCN',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _ModeOptionTile(
+              title: l10n.ai_mode_standard,
+              subtitle: l10n.ai_mode_standard_desc,
+              selected: _mode == 'standard',
+              icon: Icons.chat_bubble_outline_rounded,
+              onTap: () => Navigator.pop(dialogContext, 'standard'),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.deepseek_harness,
-                  style: TextStyle(
-                    fontFamily: 'ResourceHanCN',
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                SizedBox(height: DeviceInfo.pt(10)),
-                _ModeOptionTile(
-                  title: l10n.ai_mode_standard,
-                  subtitle: 'Balanced responses for everyday chat.',
-                  selected: _mode == 'standard',
-                  icon: Icons.chat_bubble_outline_rounded,
-                  onTap: () => Navigator.pop(sheetContext, 'standard'),
-                ),
-                SizedBox(height: DeviceInfo.pt(8)),
-                _ModeOptionTile(
-                  title: l10n.ai_mode_minimal,
-                  subtitle: 'Shorter, direct answers with less elaboration.',
-                  selected: _mode == 'minimal',
-                  icon: Icons.bolt_outlined,
-                  onTap: () => Navigator.pop(sheetContext, 'minimal'),
-                ),
-              ],
+            SizedBox(height: DeviceInfo.pt(8)),
+            _ModeOptionTile(
+              title: l10n.ai_mode_minimal,
+              subtitle: l10n.ai_mode_minimal_desc,
+              selected: _mode == 'minimal',
+              icon: Icons.bolt_outlined,
+              onTap: () => Navigator.pop(dialogContext, 'minimal'),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
     if (!mounted || selected == null) return;

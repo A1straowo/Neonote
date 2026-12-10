@@ -2732,87 +2732,73 @@ class _TextWorkbenchState extends State<_TextWorkbench> {
       required String label,
       required IconData icon,
       required VoidCallback onPressed,
-      required double width,
     }) {
-      return SizedBox(
-        width: width,
-        height: DeviceInfo.pt(38),
-        child: TextButton.icon(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(horizontal: DeviceInfo.pt(3)),
-            visualDensity: VisualDensity.compact,
-            foregroundColor: foreground,
-          ),
-          icon: Icon(icon, size: 17),
-          label: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: const TextStyle(fontFamily: 'ResourceHanCN', fontSize: 11),
+      return Expanded(
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 18, color: foreground),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontFamily: 'ResourceHanCN',
+                        fontSize: 9,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 4.0;
-        final width = constraints.maxWidth;
-        final columns = (width / DeviceInfo.pt(104))
-            .floor()
-            .clamp(2, 6)
-            .toInt();
-        final buttonWidth = (width - spacing * (columns - 1)) / columns;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          alignment: WrapAlignment.center,
-          children: [
-            insertButton(
-              width: buttonWidth,
-              label: _l10n.insert_checklist_item,
-              icon: Icons.check_box_outlined,
-              onPressed: _insertChecklist,
-            ),
-            insertButton(
-              width: buttonWidth,
-              label: _l10n.component_drawing,
-              icon: Icons.brush_outlined,
-              onPressed: _insertDrawingBlock,
-            ),
-            insertButton(
-              width: buttonWidth,
-              label: _l10n.add_image,
-              icon: Icons.image_outlined,
-              onPressed: _insertImageBlock,
-            ),
-            insertButton(
-              width: buttonWidth,
-              label: _recordingAudio
-                  ? _l10n.stop_recording
-                  : _l10n.record_audio,
-              icon: _recordingAudio ? Icons.stop_circle : Icons.mic_none,
-              onPressed: _toggleAudioRecording,
-            ),
-            insertButton(
-              width: buttonWidth,
-              label: _l10n.insert_divider,
-              icon: Icons.horizontal_rule,
-              onPressed: _insertDivider,
-            ),
-            insertButton(
-              width: buttonWidth,
-              label: _l10n.insert_current_time,
-              icon: Icons.schedule_outlined,
-              onPressed: _insertTime,
-            ),
-          ],
-        );
-      },
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        insertButton(
+          label: _l10n.insert_checklist_item,
+          icon: Icons.check_box_outlined,
+          onPressed: _insertChecklist,
+        ),
+        insertButton(
+          label: _l10n.insert_divider,
+          icon: Icons.horizontal_rule,
+          onPressed: _insertDivider,
+        ),
+        insertButton(
+          label: _l10n.insert_current_time,
+          icon: Icons.schedule_outlined,
+          onPressed: _insertTime,
+        ),
+        insertButton(
+          label: _l10n.add_image,
+          icon: Icons.image_outlined,
+          onPressed: _insertImageBlock,
+        ),
+        insertButton(
+          label: _recordingAudio ? _l10n.stop_recording : _l10n.record_audio,
+          icon: _recordingAudio ? Icons.stop_circle : Icons.mic_none,
+          onPressed: _toggleAudioRecording,
+        ),
+        insertButton(
+          label: _l10n.component_drawing,
+          icon: Icons.brush_outlined,
+          onPressed: _insertDrawingBlock,
+        ),
+      ],
     );
   }
 
@@ -2824,16 +2810,17 @@ class _TextWorkbenchState extends State<_TextWorkbench> {
       VoidCallback onPressed, {
       String? tooltip,
       String? label,
-      required double width,
     }) {
       return SizedBox(
-        width: width,
-        height: DeviceInfo.pt(36),
+        height: 36,
         child: IconButton(
           tooltip: tooltip,
           onPressed: onPressed,
           padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
           style: IconButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             backgroundColor: selected
                 ? foreground.withValues(alpha: 0.16)
                 : Colors.transparent,
@@ -2842,127 +2829,101 @@ class _TextWorkbenchState extends State<_TextWorkbench> {
           ),
           icon: label == null
               ? Icon(icon, size: 19)
-              : Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: 'ResourceHanCN',
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 13,
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: 'ResourceHanCN',
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
         ),
       );
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 2.0;
-        final width = constraints.maxWidth;
-        final columns = (width / DeviceInfo.pt(38))
-            .floor()
-            .clamp(4, 11)
-            .toInt();
-        final itemWidth = (width - spacing * (columns - 1)) / columns;
-        final items = <Widget>[
-          toggle(
-            Icons.title,
-            block?.fontSize == 26,
-            () => _setFontSize(26),
-            tooltip: 'H1',
-            label: 'H1',
-            width: itemWidth,
+    final items = <Widget>[
+      toggle(
+        Icons.title,
+        block?.fontSize == 26,
+        () => _setFontSize(26),
+        tooltip: 'H1',
+        label: 'H1',
+      ),
+      toggle(
+        Icons.title,
+        block?.fontSize == 21,
+        () => _setFontSize(21),
+        tooltip: 'H2',
+        label: 'H2',
+      ),
+      toggle(
+        Icons.text_fields,
+        block?.fontSize == 16,
+        () => _setFontSize(16),
+        tooltip: _l10n.body_text,
+        label: 'Aa',
+      ),
+      toggle(
+        Icons.format_bold,
+        block?.bold ?? false,
+        () => _applyToActiveSentence((value) => value.bold = !value.bold),
+        tooltip: _l10n.bold,
+      ),
+      toggle(
+        Icons.format_italic,
+        block?.italic ?? false,
+        () => _applyToActiveSentence((value) => value.italic = !value.italic),
+        tooltip: _l10n.italic,
+      ),
+      toggle(
+        Icons.format_underline,
+        block?.underline ?? false,
+        () => _applyToActiveSentence(
+          (value) => value.underline = !value.underline,
+        ),
+        tooltip: _l10n.underline,
+      ),
+      toggle(
+        Icons.format_strikethrough,
+        block?.strikethrough ?? false,
+        () => _applyToActiveSentence(
+          (value) => value.strikethrough = !value.strikethrough,
+        ),
+        tooltip: _l10n.strikethrough,
+      ),
+      toggle(
+        Icons.format_align_left,
+        block?.alignment == TextAlign.left,
+        () => _setAlignment(TextAlign.left),
+        tooltip: _l10n.align_left,
+      ),
+      toggle(
+        Icons.format_align_center,
+        block?.alignment == TextAlign.center,
+        () => _setAlignment(TextAlign.center),
+        tooltip: _l10n.align_center,
+      ),
+      toggle(
+        Icons.format_align_right,
+        block?.alignment == TextAlign.right,
+        () => _setAlignment(TextAlign.right),
+        tooltip: _l10n.align_right,
+      ),
+    ];
+
+    return Row(
+      children: [
+        for (final item in items)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 0.5),
+              child: item,
+            ),
           ),
-          toggle(
-            Icons.title,
-            block?.fontSize == 21,
-            () => _setFontSize(21),
-            tooltip: 'H2',
-            label: 'H2',
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.text_fields,
-            block?.fontSize == 16,
-            () => _setFontSize(16),
-            tooltip: _l10n.body_text,
-            label: 'Aa',
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_bold,
-            block?.bold ?? false,
-            () {
-              _applyToActiveSentence((value) => value.bold = !value.bold);
-            },
-            tooltip: _l10n.bold,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_italic,
-            block?.italic ?? false,
-            () {
-              _applyToActiveSentence((value) => value.italic = !value.italic);
-            },
-            tooltip: _l10n.italic,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_underline,
-            block?.underline ?? false,
-            () {
-              _applyToActiveSentence(
-                (value) => value.underline = !value.underline,
-              );
-            },
-            tooltip: _l10n.underline,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_strikethrough,
-            block?.strikethrough ?? false,
-            () {
-              _applyToActiveSentence((value) {
-                value.strikethrough = !value.strikethrough;
-              });
-            },
-            tooltip: _l10n.strikethrough,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_align_left,
-            block?.alignment == TextAlign.left,
-            () {
-              _setAlignment(TextAlign.left);
-            },
-            tooltip: _l10n.align_left,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_align_center,
-            block?.alignment == TextAlign.center,
-            () {
-              _setAlignment(TextAlign.center);
-            },
-            tooltip: _l10n.align_center,
-            width: itemWidth,
-          ),
-          toggle(
-            Icons.format_align_right,
-            block?.alignment == TextAlign.right,
-            () {
-              _setAlignment(TextAlign.right);
-            },
-            tooltip: _l10n.align_right,
-            width: itemWidth,
-          ),
-        ];
-        return Wrap(
-          spacing: spacing,
-          runSpacing: 2,
-          alignment: WrapAlignment.center,
-          children: items,
-        );
-      },
+      ],
     );
   }
 
@@ -3303,6 +3264,7 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
   _DrawTool _tool = _DrawTool.pencil;
   final Map<int, DrawingStroke> _activeStrokes = <int, DrawingStroke>{};
   final Map<int, Offset> _lastEraserPositions = <int, Offset>{};
+  bool _multiTouchGesture = false;
   bool _eraserChanged = false;
   List<DrawingStroke>? _eraseBackup;
   final List<List<DrawingStroke>> _undoStates = <List<DrawingStroke>>[];
@@ -3412,6 +3374,13 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
 
   void _onPointerDown(PointerDownEvent event, ColorScheme scheme) {
     _activePointers.add(event.pointer);
+    if (_activePointers.length > 1) {
+      // A second finger means "zoom/pan the canvas", not "draw another
+      // stroke". Discard any partial stroke and restore any in-progress erase.
+      _multiTouchGesture = true;
+      _cancelActiveDrawing();
+      return;
+    }
     if (_tool == _DrawTool.select) return;
     if (_tool == _DrawTool.eraser) {
       _startErase(event.pointer, event.localPosition);
@@ -3422,6 +3391,7 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
 
   void _onPointerMove(PointerMoveEvent event) {
     if (!_activePointers.contains(event.pointer)) return;
+    if (_multiTouchGesture) return;
     if (_tool == _DrawTool.eraser) {
       _updateErase(event.pointer, event.localPosition);
     } else {
@@ -3431,11 +3401,37 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
 
   void _onPointerEnd(PointerEvent event) {
     _activePointers.remove(event.pointer);
+    if (_multiTouchGesture) {
+      if (_activePointers.isEmpty) {
+        _multiTouchGesture = false;
+      }
+      return;
+    }
     if (_tool == _DrawTool.eraser) {
       _lastEraserPositions.remove(event.pointer);
       if (_activePointers.isEmpty) _finishErase();
     } else {
       _endStroke(event.pointer);
+    }
+  }
+
+  void _cancelActiveDrawing() {
+    final hadLiveStroke = _activeStrokes.isNotEmpty;
+    _activeStrokes.clear();
+    _lastEraserPositions.clear();
+    final backup = _eraseBackup;
+    if (backup != null) {
+      _eraseBackup = null;
+      _eraserChanged = false;
+      widget.component.strokes
+        ..clear()
+        ..addAll(backup);
+      _strokesRevision++;
+    }
+    if (hadLiveStroke || backup != null) {
+      setState(() {});
+      _liveRepaint.notifySoon();
+      _strokesRepaint.notifySoon();
     }
   }
 
@@ -4217,6 +4213,7 @@ class _ImageWorkbench extends StatefulWidget {
 class _ImageWorkbenchState extends State<_ImageWorkbench> {
   bool _pickerShown = false;
   late final TextEditingController _titleController;
+  late final TextEditingController _bodyController;
   late List<String> _imagePaths;
   final ScrollController _scrollController = ScrollController();
 
@@ -4224,6 +4221,7 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.component.title);
+    _bodyController = TextEditingController(text: widget.component.text);
     _imagePaths = List<String>.of(widget.component.imagePaths);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _imagePaths.isEmpty) _showSourceSheet();
@@ -4233,25 +4231,21 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
   @override
   void dispose() {
     _titleController.dispose();
+    _bodyController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _syncComponent() {
-    final l10n = AppLocalizations.of(context)!;
+    final bodyText = _bodyController.text.trim();
     widget.component
       ..title = _titleController.text
+      ..text = bodyText
       ..textBlocks = [
         for (final path in _imagePaths)
           NoteTextBlock(kind: NoteTextBlockKind.image, mediaPath: path),
       ]
-      ..url = _imagePaths.isEmpty ? '' : _imagePaths.first
-      ..text = _imagePaths.isEmpty
-          ? ''
-          : List<String>.filled(
-              _imagePaths.length,
-              '[${l10n.component_image}]',
-            ).join('\n');
+      ..url = _imagePaths.isEmpty ? '' : _imagePaths.first;
     widget.onChanged();
   }
 
@@ -4594,6 +4588,32 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
                       else
                         for (var i = 0; i < _imagePaths.length; i++)
                           _buildImageTile(i, _imagePaths[i], scheme),
+                      SizedBox(height: DeviceInfo.pt(4)),
+                      TextField(
+                        controller: _bodyController,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 3,
+                        maxLines: null,
+                        style: TextStyle(
+                          fontFamily: 'ResourceHanCN',
+                          fontSize: DeviceInfo.pt(16),
+                          height: 1.45,
+                          color: scheme.onSurface,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.body_text,
+                          hintStyle: TextStyle(
+                            fontFamily: 'ResourceHanCN',
+                            fontSize: DeviceInfo.pt(16),
+                            color: scheme.onSurface.withValues(alpha: 0.4),
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        onChanged: (_) => _syncComponent(),
+                      ),
+                      SizedBox(height: DeviceInfo.pt(8)),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: OutlinedButton.icon(

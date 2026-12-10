@@ -430,5 +430,7 @@
     }
   },
   "update_check_failed": "Error al buscar actualizaciones",
-  "open_release_page": "Abrir página de versión"
+  "open_release_page": "Abrir página de versión",
+  "ai_mode_standard_desc": "Respuestas equilibradas para el chat diario.",
+  "ai_mode_minimal_desc": "Respuestas más breves y directas, con menos detalle."
 }

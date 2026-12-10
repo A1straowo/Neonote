@@ -1078,4 +1078,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get open_release_page => 'リリースページを開く';
+
+  @override
+  String get ai_mode_standard_desc => '日常会話向けのバランスの取れた応答。';
+
+  @override
+  String get ai_mode_minimal_desc => 'より短く直接的な回答で、説明を控えめにします。';
 }

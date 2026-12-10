@@ -1098,4 +1098,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get open_release_page => 'Abrir página de versión';
+
+  @override
+  String get ai_mode_standard_desc =>
+      'Respuestas equilibradas para el chat diario.';
+
+  @override
+  String get ai_mode_minimal_desc =>
+      'Respuestas más breves y directas, con menos detalle.';
 }

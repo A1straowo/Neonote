@@ -1075,4 +1075,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get open_release_page => '打开 Release 页面';
+
+  @override
+  String get ai_mode_standard_desc => '适合日常对话的均衡回复。';
+
+  @override
+  String get ai_mode_minimal_desc => '更简短直接的回复，减少展开说明。';
 }
