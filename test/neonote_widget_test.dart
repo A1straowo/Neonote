@@ -442,8 +442,15 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add_box_outlined));
     await _pump(tester);
-    for (final label in ['插入清单项', '绘图', '添加图片', '录制音频', '插入分隔线', '插入当前时间']) {
-      expect(find.text(label), findsOneWidget);
+    for (final icon in [
+      Icons.check_box_outlined,
+      Icons.horizontal_rule,
+      Icons.schedule_outlined,
+      Icons.image_outlined,
+      Icons.mic_none,
+      Icons.brush_outlined,
+    ]) {
+      expect(find.byIcon(icon), findsWidgets);
     }
     expect(tester.takeException(), isNull);
 

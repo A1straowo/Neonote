@@ -180,7 +180,19 @@ class NoteComponentCard extends StatelessWidget {
           container: true,
           label: semanticLabel,
           child: Ink(
-            color: Colors.transparent,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  accent.withValues(alpha: 0.075),
+                  scheme.surface.withValues(alpha: 0.015),
+                ],
+              ),
+              border: Border(
+                left: BorderSide(color: accent, width: DeviceInfo.pt(3)),
+              ),
+            ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 DeviceInfo.pt(compact ? 12 : 16),

@@ -2,7 +2,7 @@ name: neonote
 description: "Advanced Application with note and momotalk"
 publish_to: 'none'
 
-version: 1.0.8+2009
+version: 1.0.9+2010
 environment:
   sdk: ^3.13.0
   flutter: ">=3.47.0"

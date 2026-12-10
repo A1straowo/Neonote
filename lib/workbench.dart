@@ -2736,37 +2736,23 @@ class _TextWorkbenchState extends State<_TextWorkbench> {
       return Expanded(
         child: Tooltip(
           message: label,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 18, color: foreground),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontFamily: 'ResourceHanCN',
-                        fontSize: 9,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          child: IconButton(
+            onPressed: onPressed,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              foregroundColor: foreground,
+              visualDensity: VisualDensity.compact,
             ),
+            icon: Icon(icon, size: 20),
           ),
         ),
       );
     }
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         insertButton(
           label: _l10n.insert_checklist_item,
@@ -3793,9 +3779,6 @@ class _DrawingWorkbenchState extends State<_DrawingWorkbench> {
             child: Container(
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerLowest,
-                border: Border.all(
-                  color: scheme.onSurface.withValues(alpha: 0.1),
-                ),
                 borderRadius: BorderRadius.circular(DeviceInfo.pt(18)),
               ),
               child: LayoutBuilder(
@@ -4461,10 +4444,7 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
             height: DeviceInfo.pt(260),
             width: double.infinity,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: scheme.outlineVariant),
-            ),
+            decoration: BoxDecoration(borderRadius: borderRadius),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -4550,7 +4530,6 @@ class _ImageWorkbenchState extends State<_ImageWorkbench> {
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(DeviceInfo.pt(22)),
-                    border: Border.all(color: scheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

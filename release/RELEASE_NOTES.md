@@ -1,27 +1,25 @@
-# Neonote 1.0.8
+# Neonote 1.0.9
 
 Package: `io.aistra.neonote.note`  
-versionName: `1.0.8`  
-versionCode: `2009`
+versionName: `1.0.9`  
+versionCode: `2010`
 
-## UI fixes
+## Corrections
 
-- Removed the extra highlighted accent border from note cards.
-- Reworked the text toolbar so formatting controls fit in one non-scrollable row.
-- Gave the insert toolbar a stable order and a single-row layout.
-- Image-note workbench now supports editable body text alongside images.
-- DeepSeek mode selection opens in a dialog consistent with DeepSeek settings.
-- Color-scheme controls in Interface settings now match the theme segmented control.
-- Moved the student search bar to a floating bottom row; refresh now uses a refresh icon to its right.
-- Drawing canvas treats two-finger input as pan/zoom instead of drawing stray strokes.
+- Removed the extra highlighted border from the note editing surfaces, including image-note and drawing editors.
+- Restored the original accent styling on note preview cards; the previous change targeted the wrong border.
+- Insert-content tools now show icons only, matching the text-format toolbar.
+- Reverted the color-scheme option menu from the capsule-style segmented control back to the original popup menu.
+- Kept the text-format toolbar as one non-scrollable row.
 
-## MomoTalk student fixes
+## Previous 1.0.8 fixes retained
 
-- Bundled the complete 518-entry student roster so the picker stays complete offline.
-- Include student variants and localized variant labels.
-- Student avatars use bounded concurrency, off-isolate image processing and persistent caching.
+- Image notes support editable body text alongside images.
+- DeepSeek mode selection opens in a dialog.
+- Student search sits at the bottom with a refresh button on its right.
 - Student-name settings update live across MomoTalk.
-- Corrected the MomoTalk attribution and fan-content notice.
+- Two-finger canvas input zooms/pans without drawing stray strokes.
+- Complete 518-entry student roster and optimized avatar cache.
 
 ## Verification
 
