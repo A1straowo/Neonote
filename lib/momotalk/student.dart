@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
@@ -34,6 +35,25 @@ const Map<String, List<String>> _studentNameFieldSuffixes =
       'es': <String>['es'],
       'ru': <String>['ru'],
     };
+
+String _currentStudentNameLanguage() {
+  try {
+    if (!Hive.isBoxOpen(themeBox)) return 'zh';
+    final box = Hive.box(themeBox);
+    final stored = box.get('mochar_nameLanguage')?.toString().trim() ?? '';
+    if (stored.isNotEmpty) return stored;
+    final locale = box.get('localeCode')?.toString().trim() ?? '';
+    return locale.isEmpty ? 'zh' : locale;
+  } catch (_) {
+    return 'zh';
+  }
+}
+
+String _localizedStudentNamePart(String base, Map<String, String>? variants) {
+  final language = _currentStudentNameLanguage();
+  final localized = variants?[language]?.trim() ?? '';
+  return localized.isNotEmpty ? localized : base.trim();
+}
 
 Map<String, String> _decodeNameMap(Object? raw) {
   Object? value = raw;
@@ -83,6 +103,8 @@ class BuiltInStudent {
   final Map<String, String> familyNames;
   final Map<String, String> givenNames;
   final Map<String, String> fullNames;
+  final String variant;
+  final Map<String, String> variantNames;
 
   const BuiltInStudent({
     required this.id,
@@ -93,16 +115,22 @@ class BuiltInStudent {
     this.familyNames = const <String, String>{},
     this.givenNames = const <String, String>{},
     this.fullNames = const <String, String>{},
+    this.variant = '',
+    this.variantNames = const <String, String>{},
   });
 
-  String get displayName => studentDisplayName(
-    fullName: name,
-    familyName: familyName,
-    givenName: givenName,
-    familyNames: familyNames,
-    givenNames: givenNames,
-    fullNames: fullNames,
-  );
+  String get displayName {
+    final base = studentDisplayName(
+      fullName: name,
+      familyName: familyName,
+      givenName: givenName,
+      familyNames: familyNames,
+      givenNames: givenNames,
+      fullNames: fullNames,
+    );
+    final localizedVariant = _localizedStudentNamePart(variant, variantNames);
+    return localizedVariant.isEmpty ? base : '$base · $localizedVariant';
+  }
 
   Map<String, Object?> toMap() {
     return {
@@ -113,6 +141,8 @@ class BuiltInStudent {
       'family_names': jsonEncode(familyNames),
       'given_names': jsonEncode(givenNames),
       'full_names': jsonEncode(fullNames),
+      'variant': variant,
+      'variant_names': jsonEncode(variantNames),
       'avatar_url': avatarUrl,
     };
   }
@@ -126,6 +156,8 @@ class BuiltInStudent {
       familyNames: _decodeNameMap(map['family_names']),
       givenNames: _decodeNameMap(map['given_names']),
       fullNames: _decodeNameMap(map['full_names']),
+      variant: map['variant']?.toString() ?? '',
+      variantNames: _decodeNameMap(map['variant_names']),
       avatarUrl: map['avatar_url']?.toString() ?? '',
     );
   }
@@ -197,7 +229,7 @@ class CustomStudentRepository {
       final databasePath = await getDatabasesPath();
       _database = await openDatabase(
         p.join(databasePath, 'neonote_custom_students.db'),
-        version: 4,
+        version: 5,
         onCreate: (db, version) async {
           await _createTables(db);
         },
@@ -257,6 +289,20 @@ class CustomStudentRepository {
               'TEXT NOT NULL DEFAULT "{}"',
             );
           }
+          if (oldVersion < 5) {
+            await _addColumnIfMissing(
+              db,
+              _builtInTable,
+              'variant',
+              'TEXT NOT NULL DEFAULT ""',
+            );
+            await _addColumnIfMissing(
+              db,
+              _builtInTable,
+              'variant_names',
+              'TEXT NOT NULL DEFAULT "{}"',
+            );
+          }
         },
       );
       return _database;
@@ -285,6 +331,8 @@ class CustomStudentRepository {
       'family_names TEXT NOT NULL DEFAULT "{}",'
       'given_names TEXT NOT NULL DEFAULT "{}",'
       'full_names TEXT NOT NULL DEFAULT "{}",'
+      'variant TEXT NOT NULL DEFAULT "",'
+      'variant_names TEXT NOT NULL DEFAULT "{}",'
       'avatar_url TEXT NOT NULL DEFAULT "",'
       'position INTEGER NOT NULL DEFAULT 0)',
     );
@@ -434,9 +482,12 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
   final TextEditingController _searchController = TextEditingController();
   int _tabIndex = 0;
   List<CustomStudent> _customStudents = <CustomStudent>[];
+  final Map<int, String> _builtInNameCache = <int, String>{};
+  final Map<int, String> _customNameCache = <int, String>{};
+  String? _nameCacheLocale;
   bool _customLoading = true;
   Future<List<BuiltInStudent>>? _builtInFuture;
-  static const int _builtInDataVersion = 5;
+  static const int _builtInDataVersion = 6;
   static const int _builtInRefreshIntervalHours = 6;
 
   @override
@@ -445,18 +496,43 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
     _builtInFuture = _loadBuiltInStudents();
     _loadCustomStudents();
     _searchController.addListener(_onSearchChanged);
+    NoteStore.revision.addListener(_onNameSettingsChanged);
   }
 
   @override
   void dispose() {
+    NoteStore.revision.removeListener(_onNameSettingsChanged);
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
   }
 
+  void _onNameSettingsChanged() {
+    _builtInNameCache.clear();
+    _customNameCache.clear();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context).languageCode;
+    if (_nameCacheLocale != null && _nameCacheLocale != locale) {
+      _builtInNameCache.clear();
+      _customNameCache.clear();
+    }
+    _nameCacheLocale = locale;
+  }
+
   void _onSearchChanged() {
     if (mounted) setState(() {});
   }
+
+  String _builtInDisplayName(BuiltInStudent student) =>
+      _builtInNameCache.putIfAbsent(student.id, () => student.displayName);
+
+  String _customDisplayName(CustomStudent student) =>
+      _customNameCache.putIfAbsent(student.id, () => student.displayName);
 
   String _normalizeSearch(String value) {
     return value.trim().toLowerCase().replaceAll(
@@ -538,72 +614,118 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
 
   Future<List<BuiltInStudent>> _fetchBuiltInStudents() async {
     try {
-      final uri = Uri.parse(
-        'https://api.kivo.wiki/api/v1/data/students?page=1&page_size=1000',
-      );
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('Kivo API returned ${response.statusCode}');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      final data = decoded['data'] as Map<String, dynamic>?;
-      final rawStudents = data?['students'] as List<dynamic>?;
-      if (rawStudents == null || rawStudents.isEmpty) {
-        throw Exception('Kivo API returned no students');
-      }
-      final seenNames = <String>{};
       final students = <BuiltInStudent>[];
-      for (final item in rawStudents) {
-        final map = item as Map<String, dynamic>;
-        final avatar = map['avatar']?.toString() ?? '';
-        if (avatar.isEmpty) continue;
-        final isDefaultSkin =
-            (map['skin']?.toString() ?? '').isEmpty &&
-            (map['skin_jp']?.toString() ?? '').isEmpty &&
-            (map['skin_cn']?.toString() ?? '').isEmpty &&
-            (map['skin_zh_tw']?.toString() ?? '').isEmpty;
-        if (!isDefaultSkin) continue;
-        final familyName = _firstStringValue(map, const [
-          'family_name',
-          'family_name_zh',
-          'family_name_cn',
-          'familyName',
-        ]);
-        final givenName = _firstStringValue(map, const [
-          'given_name',
-          'given_name_zh',
-          'given_name_cn',
-          'givenName',
-        ]);
-        final fullName = _firstStringValue(map, const [
-          'name',
-          'display_name',
-          'full_name',
-        ]);
-        final name = fullName.isNotEmpty
-            ? fullName
-            : '$familyName$givenName'.trim();
-        if (name.isEmpty || !seenNames.add(name)) continue;
-        students.add(
-          BuiltInStudent(
-            id: (map['id'] as num?)?.toInt() ?? 0,
-            name: name,
-            familyName: familyName,
-            givenName: givenName,
-            familyNames: _localizedNameVariants(map, 'family_name', familyName),
-            givenNames: _localizedNameVariants(map, 'given_name', givenName),
-            fullNames: _localizedNameVariants(map, 'name', name),
-            avatarUrl: _normalizeAvatar(avatar),
-          ),
+      final seenIds = <int>{};
+      var page = 1;
+      var maxPage = 1;
+      do {
+        final uri = Uri.parse(
+          'https://api.kivo.wiki/api/v1/data/students'
+          '?page=$page&page_size=1000',
         );
-      }
+        final response = await http
+            .get(uri)
+            .timeout(const Duration(seconds: 20));
+        if (response.statusCode != 200) {
+          throw Exception('Kivo API returned ${response.statusCode}');
+        }
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is! Map) {
+          throw Exception('Kivo API returned an invalid response');
+        }
+        final data = decoded['data'];
+        if (data is! Map) {
+          throw Exception('Kivo API returned no student data');
+        }
+        final rawStudents = data['students'];
+        if (rawStudents is! List || rawStudents.isEmpty) {
+          throw Exception('Kivo API returned no students');
+        }
+        final reportedMax = (data['max_page'] as num?)?.toInt() ?? 1;
+        if (reportedMax > maxPage) maxPage = reportedMax;
+        for (final item in rawStudents) {
+          if (item is! Map) continue;
+          final student = _studentFromKivoMap(Map<String, dynamic>.from(item));
+          if (student != null && seenIds.add(student.id)) {
+            students.add(student);
+          }
+        }
+        page++;
+      } while (page <= maxPage && page <= 20);
+
       if (students.isEmpty) {
         throw Exception('Kivo API returned no usable students');
       }
       return students;
     } catch (_) {
-      return _fallbackBuiltInStudents;
+      // The full roster is bundled with the app, so a blocked/offline API
+      // never collapses the picker to a handful of hard-coded students.
+      return _loadBundledBuiltInStudents();
     }
+  }
+
+  BuiltInStudent? _studentFromKivoMap(Map<String, dynamic> map) {
+    final id = (map['id'] as num?)?.toInt() ?? 0;
+    final avatar = map['avatar']?.toString().trim() ?? '';
+    if (id <= 0 || avatar.isEmpty) return null;
+    final familyName = _firstStringValue(map, const [
+      'family_name',
+      'family_name_cn',
+      'family_name_zh',
+      'familyName',
+    ]);
+    final givenName = _firstStringValue(map, const [
+      'given_name',
+      'given_name_cn',
+      'given_name_zh',
+      'givenName',
+    ]);
+    final fullName = _firstStringValue(map, const [
+      'name',
+      'display_name',
+      'full_name',
+    ]);
+    final name = fullName.isNotEmpty
+        ? fullName
+        : '$familyName$givenName'.trim();
+    if (name.isEmpty) return null;
+    final variant = _firstStringValue(map, const [
+      'skin_cn',
+      'skin',
+      'skin_jp',
+      'skin_zh_tw',
+    ]);
+    return BuiltInStudent(
+      id: id,
+      name: name,
+      familyName: familyName,
+      givenName: givenName,
+      familyNames: _localizedNameVariants(map, 'family_name', familyName),
+      givenNames: _localizedNameVariants(map, 'given_name', givenName),
+      fullNames: _localizedNameVariants(map, 'name', name),
+      variant: variant,
+      variantNames: _localizedNameVariants(map, 'skin', variant),
+      avatarUrl: _normalizeAvatar(avatar),
+    );
+  }
+
+  Future<List<BuiltInStudent>> _loadBundledBuiltInStudents() async {
+    try {
+      final raw = await rootBundle.loadString('assets/data/students.json');
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        final students = <BuiltInStudent>[];
+        for (final item in decoded) {
+          if (item is! Map) continue;
+          final student = BuiltInStudent.fromMap(item);
+          if (student.id > 0 && student.name.trim().isNotEmpty) {
+            students.add(student);
+          }
+        }
+        if (students.isNotEmpty) return students;
+      }
+    } catch (_) {}
+    return _fallbackBuiltInStudents;
   }
 
   String _firstStringValue(Map<String, dynamic> map, List<String> keys) {
@@ -744,13 +866,19 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        final students = (snapshot.data ?? _fallbackBuiltInStudents)
+        final source = snapshot.data ?? _fallbackBuiltInStudents;
+        final entries = <(BuiltInStudent, String)>[
+          for (final student in source) (student, _builtInDisplayName(student)),
+        ];
+        final filtered = entries
             .where(
-              (student) => _matchesSearch(_searchController.text, [
-                student.name,
-                student.familyName,
-                student.givenName,
-                student.displayName,
+              (entry) => _matchesSearch(_searchController.text, [
+                entry.$1.name,
+                entry.$1.familyName,
+                entry.$1.givenName,
+                entry.$1.variant,
+                ...entry.$1.variantNames.values,
+                entry.$2,
               ]),
             )
             .toList();
@@ -795,7 +923,7 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
             ),
             Expanded(
               child:
-                  students.isEmpty && _searchController.text.trim().isNotEmpty
+                  filtered.isEmpty && _searchController.text.trim().isNotEmpty
                   ? Center(child: Text(l10n.no_student_matches))
                   : GridView.builder(
                       padding: EdgeInsets.all(DeviceInfo.pt(16)),
@@ -807,20 +935,25 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                       ),
-                      itemCount: students.length + 1,
+                      addAutomaticKeepAlives: false,
+                      itemCount: filtered.length + 1,
                       itemBuilder: (context, index) {
                         if (index == 0) {
-                          return _AvatarCircle(
-                            name: '',
-                            onTap: () => Navigator.pop(context),
+                          return RepaintBoundary(
+                            child: _AvatarCircle(
+                              name: '',
+                              onTap: () => Navigator.pop(context),
+                            ),
                           );
                         }
-                        final student = students[index - 1];
-                        return _AvatarCircle(
-                          name: student.displayName,
-                          imageUrl: student.avatarUrl,
-                          tooltip: student.displayName,
-                          onTap: () => Navigator.pop(context, student),
+                        final entry = filtered[index - 1];
+                        return RepaintBoundary(
+                          child: _AvatarCircle(
+                            name: entry.$2,
+                            imageUrl: entry.$1.avatarUrl,
+                            tooltip: entry.$2,
+                            onTap: () => Navigator.pop(context, entry.$1),
+                          ),
                         );
                       },
                     ),
@@ -836,13 +969,17 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
     if (_customLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    final filteredStudents = _customStudents
+    final entries = <(CustomStudent, String)>[
+      for (final student in _customStudents)
+        (student, _customDisplayName(student)),
+    ];
+    final filteredStudents = entries
         .where(
-          (student) => _matchesSearch(_searchController.text, [
-            student.name,
-            student.familyName,
-            student.givenName,
-            student.displayName,
+          (entry) => _matchesSearch(_searchController.text, [
+            entry.$1.name,
+            entry.$1.familyName,
+            entry.$1.givenName,
+            entry.$2,
           ]),
         )
         .toList();
@@ -895,15 +1032,18 @@ class _StudentPickerPageState extends State<StudentPickerPage> {
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
       ),
+      addAutomaticKeepAlives: false,
       itemCount: filteredStudents.length,
       itemBuilder: (context, index) {
-        final student = filteredStudents[index];
-        return _AvatarCircle(
-          name: student.displayName,
-          imageUrl: student.avatarUrl,
-          tooltip: student.displayName,
-          onTap: () => Navigator.pop(context, student),
-          onLongPress: () => _confirmDeleteStudent(student),
+        final entry = filteredStudents[index];
+        return RepaintBoundary(
+          child: _AvatarCircle(
+            name: entry.$2,
+            imageUrl: entry.$1.avatarUrl,
+            tooltip: entry.$2,
+            onTap: () => Navigator.pop(context, entry.$1),
+            onLongPress: () => _confirmDeleteStudent(entry.$1),
+          ),
         );
       },
     );
@@ -935,6 +1075,7 @@ class _AvatarCircle extends StatelessWidget {
         : CachedStudentAvatar(
             source: imageUrl!,
             fit: BoxFit.cover,
+            cacheWidth: 160,
             placeholder: _fallbackAvatar(context),
             error: _fallbackAvatar(context),
           );

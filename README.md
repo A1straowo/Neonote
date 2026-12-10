@@ -28,16 +28,23 @@ Local-first note-taking, a MomoTalk-inspired character chat space, and optional 
 > [!NOTE]
 > The current APKs are signed with the Android **debug key** for testing. They can be installed directly, but production distributions should be re-signed with a private release keystore.
 
+> [!IMPORTANT]
+> **MomoTalk notice / MomoTalk 声明:** Neonote's MomoTalk is an unofficial, fan-inspired local chat sandbox. Some character names, variants and portraits are loaded from third-party Kivo Wiki data that references Blue Archive. Neonote is **not affiliated with, endorsed by, or sponsored by NEXON, Yostar or Blue Archive**, and it does not connect to the game's servers or reproduce the official MomoTalk service. Character-related assets remain the property of their respective rights holders.
+
 ## At a glance
 
 - **Local-first:** notes, tags, chats, attachments and AI conversation history stay in the app's local storage.
 - **One workspace:** rich notes, drawing, checklists, images, audio, full-text search, archive and recovery drafts.
-- **MomoTalk-inspired chats:** student/teacher dialogue, portrait galleries, message editing/reordering and screenshots.
+- **MomoTalk-inspired chats:** a non-official, local-only fan sandbox with student/teacher dialogue, portrait galleries, customizable characters and message tools.
 - **Optional AI:** connect your own DeepSeek-compatible endpoint, chat with images/voice attachments, and insert replies into notes.
 - **Made to last:** Material 3 theming, six UI languages, adaptive layouts, storage cleanup and a reproducible GitHub Actions release pipeline.
 
-### What's new in 1.0.6
+### What's new in 1.0.7
 
+- MomoTalk now bundles the complete 518-entry student roster, including alternate variants.
+- Student avatars are downloaded with bounded concurrency, resized off the UI isolate and cached locally.
+- Student-name settings now update immediately across MomoTalk.
+- Corrected the MomoTalk attribution and fan-content notice.
 - Refreshed for Flutter 3.50 / Dart 3.14 and the new `material_ui` / `cupertino_ui` package split.
 - Infinite drawing canvas with grid, dot and plain backgrounds; stroke-only eraser; undo/redo.
 - Full-document selection for long notes, undo/redo, and reliable recovery drafts.
@@ -85,9 +92,12 @@ The project is useful if you want a single place for short notes, long-form draf
 
 #### MomoTalk-inspired chat
 
+MomoTalk here is a **non-official, fan-inspired local chat sandbox**, not a recreation of the official Blue Archive messaging service. It never connects to Blue Archive or NEXON servers. Character metadata and portraits may come from third-party Kivo Wiki data; users can also create custom students with local avatars and remarks.
+
 - Student groups, custom groups and custom students.
 - Send messages as either the student or the teacher.
-- Student portrait gallery, avatar/remark/greeting customization and name-display preferences.
+- Complete bundled roster plus network refresh, local portrait cache, search and variant labels.
+- Avatar/remark/greeting customization and student-name display preferences.
 - Message editing, reordering, screenshots and per-message actions.
 - Pin, mark, archive and delete chats; swipe actions are configurable.
 - The conversation view is intentionally a local creative tool, not a real messaging service.
@@ -112,25 +122,25 @@ The project is useful if you want a single place for short notes, long-form draf
 
 ### Download
 
-The latest version is **v1.0.6**.
+The latest version is **v1.0.7**.
 
 | Build | Recommended for | GitHub release | Backup mirror |
 | --- | --- | --- | --- |
-| `arm64-v8a` | Most modern Android phones | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
-| `armeabi-v7a` | Older 32-bit Android devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
-| `x86_64` | Android emulators and x86_64 devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
-| `universal` | Compatibility fallback (largest file) | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `arm64-v8a` | Most modern Android phones | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-arm64-v8a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `armeabi-v7a` | Older 32-bit Android devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-armeabi-v7a.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `x86_64` | Android emulators and x86_64 devices | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-x86_64.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
+| `universal` | Compatibility fallback (largest file) | [Download](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-universal.apk) | [Mirror](https://a1straowo.github.io/Neonote/) |
 
 **All downloads:** [GitHub Releases](https://github.com/A1straowo/Neonote/releases/latest) · [Backup mirror](https://a1straowo.github.io/Neonote/) · [Checksums](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 <details>
-<summary><strong>SHA-256 checksums for v1.0.6</strong></summary>
+<summary><strong>SHA-256 checksums for v1.0.7</strong></summary>
 
 ```text
-7f878b0b579b75b45399a556f1827ced9acc17581c667fac1708b7fc71dca9ca  Neonote-1.0.6-arm64-v8a.apk
-19f53af95a3efa79b63b290117af9ea660af92c89913568e32d41fec7d3c223b  Neonote-1.0.6-armeabi-v7a.apk
-dbcc47d6af919110514be6c46bdd9bfaa2c4835548f7bdba41dddc8d4e67357a  Neonote-1.0.6-x86_64.apk
-6902c5cb77b41c5699251234475aae20526ffe52f9679d875b8b40da3e83757a  Neonote-1.0.6-universal.apk
+3FE439C5FBA48320B32EC9070CF713CE9C0EA80663EC5B1984AA769049E3ADB6  Neonote-1.0.7-arm64-v8a.apk
+8501AD24629261C566F6EA3AD4D5B7243C3E37A30927ED6ABFC4D30D364FA07E  Neonote-1.0.7-armeabi-v7a.apk
+FD0AF5E11145F93CC629A4ECAF7D8357B477AA7DC17D6E9398FA9349EC54D3B7  Neonote-1.0.7-x86_64.apk
+709B85B6BA337D7BF3360BF2D4A696ECF769A3E2246278E4E91E97EE31791CB5  Neonote-1.0.7-universal.apk
 ```
 
 </details>
@@ -140,7 +150,7 @@ dbcc47d6af919110514be6c46bdd9bfaa2c4835548f7bdba41dddc8d4e67357a  Neonote-1.0.6-
 1. Download the APK that matches your device. If unsure, choose `arm64-v8a` for a modern phone or `universal` for maximum compatibility.
 2. Allow installation from your browser/file manager when Android asks. The current test builds are debug-signed, so Play Protect may show a warning.
 3. Open the APK and install it.
-4. Optional: install through ADB with `adb install -r Neonote-1.0.6-arm64-v8a.apk`.
+4. Optional: install through ADB with `adb install -r Neonote-1.0.7-arm64-v8a.apk`.
 
 Minimum Android version is `minSdk 24` (Android 7.0+); the current release targets Android 16 / API 36.
 
@@ -243,7 +253,7 @@ No. AI features require network access and a configured API key. Notes and other
 In the app's private local storage. There is no Neonote account or built-in cross-device sync. Uninstalling the app removes its private data unless the operating system keeps it in a backup.
 
 **Is this an official Blue Archive/MomoTalk app?**<br>
-No. MomoTalk is an unofficial, fan-inspired interface style. Neonote is not affiliated with NEXON or Blue Archive.
+No. MomoTalk is an unofficial, fan-inspired local chat interface. Some character names and portraits are sourced from third-party Blue Archive-related data, but Neonote is not affiliated with, endorsed by, or sponsored by NEXON, Yostar or Blue Archive.
 
 **Why does Android warn about the APK?**<br>
 The current release assets are signed with the standard Android debug key. This is fine for testing, but production builds should use your own private release keystore.
@@ -274,34 +284,34 @@ Neonote 是一款以 Android 为主、坚持本地优先的 Flutter 创作型笔
 - **绘图和媒体**：铅笔、马克笔、荧光笔、橡皮、笔画粗细、撤销/重做、缩放、网格/点阵背景、图片插入、图片背景裁剪、录音与播放。
 - **整理与查找**：标签、标题/正文/清单/标签全文搜索、归档、自动保存、切后台保存、未保存提醒和本地恢复草稿。
 - **便签外观**：纯色、方格、点阵、横线或图片背景。
-- **MomoTalk 风格聊天**：学生分组、自定义分组/学生、学生与老师身份发送、立绘图库、头像/备注/问候语、消息编辑/排序/截图、置顶/标记/归档/删除和可配置滑动操作。
+- **MomoTalk 风格聊天（非官方同人功能）**：本地角色聊天沙盒，支持学生分组、自定义分组/学生、学生与老师身份发送、完整学生名单、立绘图库、本地头像缓存、姓名显示设置、消息编辑/排序/截图、置顶/标记/归档/删除和可配置滑动操作。角色名称与头像可能来自第三方 Kivo Wiki 的《蔚蓝档案》相关数据；本功能不连接游戏服务器，也不代表官方 MomoTalk。
 - **DeepSeek AI**：自定义 API Key、Base URL、模型和系统提示词；连接测试；多轮对话与历史搜索；标准/极简模式；低/中/高推理强度；图片与语音附件；Markdown 回复；复制、选择、编辑、删除、重新生成和插入笔记。
 - **个性化与无障碍**：Material 3、浅色/深色/跟随系统、默认/MomoTalk/自定义配色、字体缩放、自适应对话框与内容宽度、六种界面语言。
 - **存储维护**：缓存清理、存储统计和显式“优化存储”操作。
 
 ### 下载
 
-当前版本：**v1.0.6**。
+当前版本：**v1.0.7**。
 
 | 安装包 | 适用设备 | GitHub 官方下载 | 备用镜像 |
 | --- | --- | --- | --- |
-| `arm64-v8a` | 大多数现代 Android 手机 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-arm64-v8a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
-| `armeabi-v7a` | 较老的 32 位 Android 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-armeabi-v7a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
-| `x86_64` | Android 模拟器和 x86_64 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-x86_64.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
-| `universal` | 通用兼容版（文件最大） | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.6/Neonote-1.0.6-universal.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `arm64-v8a` | 大多数现代 Android 手机 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-arm64-v8a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `armeabi-v7a` | 较老的 32 位 Android 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-armeabi-v7a.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `x86_64` | Android 模拟器和 x86_64 设备 | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-x86_64.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
+| `universal` | 通用兼容版（文件最大） | [下载](https://github.com/A1straowo/Neonote/releases/download/v1.0.7/Neonote-1.0.7-universal.apk) | [镜像](https://a1straowo.github.io/Neonote/) |
 
 **下载入口：** [GitHub Releases](https://github.com/A1straowo/Neonote/releases/latest) · [GitHub Pages 备用镜像](https://a1straowo.github.io/Neonote/) · [SHA256SUMS.txt](https://a1straowo.github.io/Neonote/SHA256SUMS.txt)
 
 > 如果 `github.com` 打不开或下载很慢，请直接使用 GitHub Pages 镜像。镜像提供与 Release 相同的 APK 和校验文件。
 
 <details>
-<summary><strong>v1.0.6 SHA-256 校验值</strong></summary>
+<summary><strong>v1.0.7 SHA-256 校验值</strong></summary>
 
 ```text
-7f878b0b579b75b45399a556f1827ced9acc17581c667fac1708b7fc71dca9ca  Neonote-1.0.6-arm64-v8a.apk
-19f53af95a3efa79b63b290117af9ea660af92c89913568e32d41fec7d3c223b  Neonote-1.0.6-armeabi-v7a.apk
-dbcc47d6af919110514be6c46bdd9bfaa2c4835548f7bdba41dddc8d4e67357a  Neonote-1.0.6-x86_64.apk
-6902c5cb77b41c5699251234475aae20526ffe52f9679d875b8b40da3e83757a  Neonote-1.0.6-universal.apk
+3FE439C5FBA48320B32EC9070CF713CE9C0EA80663EC5B1984AA769049E3ADB6  Neonote-1.0.7-arm64-v8a.apk
+8501AD24629261C566F6EA3AD4D5B7243C3E37A30927ED6ABFC4D30D364FA07E  Neonote-1.0.7-armeabi-v7a.apk
+FD0AF5E11145F93CC629A4ECAF7D8357B477AA7DC17D6E9398FA9349EC54D3B7  Neonote-1.0.7-x86_64.apk
+709B85B6BA337D7BF3360BF2D4A696ECF769A3E2246278E4E91E97EE31791CB5  Neonote-1.0.7-universal.apk
 ```
 
 </details>
@@ -311,7 +321,7 @@ dbcc47d6af919110514be6c46bdd9bfaa2c4835548f7bdba41dddc8d4e67357a  Neonote-1.0.6-
 1. 根据设备架构下载 APK。不确定时优先选 `arm64-v8a`，或使用兼容性最好的 `universal`。
 2. 按 Android 提示允许浏览器或文件管理器安装未知来源应用。当前测试包使用 Android 调试证书签名，系统可能显示安全提醒。
 3. 打开 APK 完成安装。
-4. 也可以使用 ADB：`adb install -r Neonote-1.0.6-arm64-v8a.apk`。
+4. 也可以使用 ADB：`adb install -r Neonote-1.0.7-arm64-v8a.apk`。
 
 ### 配置 AI
 
@@ -377,7 +387,7 @@ flutter build apk --release --split-per-abi
 当前 Release APK 使用 Android 调试证书签名，便于直接测试。正式发布请使用自己的私有 release keystore 重新签名。
 
 **这是官方 Blue Archive / MomoTalk 应用吗？**<br>
-不是。MomoTalk 只是类似风格的本地创意界面，本项目与 NEXON、Blue Archive 没有关联。
+不是。MomoTalk 是非官方同人风格的本地聊天功能，部分角色名称和头像来自第三方《蔚蓝档案》相关数据。Neonote 与 NEXON、Yostar 或《蔚蓝档案》官方不存在隶属、授权、赞助或背书关系，也不连接游戏服务器。
 
 ### 参与贡献
 
@@ -404,13 +414,13 @@ Neonote は、Flutter で作られた Android ファースト・ローカルフ�
 - 鉛筆・マーカー・ハイライター・消しゴム・太さ・元に戻す/やり直し・ズーム・グリッド背景を備えた描画キャンバス。
 - 画像・音声の埋め込み、画像背景のトリミング、録音と再生。
 - タグ、全文検索、アーカイブ、自動保存、未保存ダイアログ、復元ドラフト。
-- MomoTalk 風チャット：生徒/先生として送信、立ち絵ギャラリー、プロフィール設定、メッセージ編集・並べ替え・スクリーンショット。
+- MomoTalk 風の非公式ファンチャット：生徒/先生として送信、立ち絵ギャラリー、プロフィール設定、メッセージ編集・並べ替え・スクリーンショット。
 - DeepSeek AI：独自 API Key、Base URL、モデル、システムプロンプト、履歴検索、画像/音声添付、Markdown 返信、返信の編集・再生成・ノート挿入。
 - Material 3、ライト/ダーク/システム、カスタム配色、6 言語の UI、ストレージ最適化。
 
 ### ダウンロード
 
-最新版は **v1.0.6** です。通常は `arm64-v8a`、互換性重視なら `universal` を選んでください。
+最新版は **v1.0.7** です。通常は `arm64-v8a`、互換性重視なら `universal` を選んでください。
 
 - [GitHub Releases（公式）](https://github.com/A1straowo/Neonote/releases/latest)
 - **GitHub が利用できない場合の公式ミラー：<https://a1straowo.github.io/Neonote/>**
@@ -452,13 +462,13 @@ Neonote는 Flutter로 만든 Android 우선·로컬 우선 노트 앱입니다. 
 - 연필, 마커, 형광펜, 지우개, 굵기, 실행 취소/다시 실행, 확대/축소, 격자 배경을 갖춘 드로잉 캔버스.
 - 이미지·오디오 삽입, 이미지 배경 자르기, 녹음 및 재생.
 - 태그, 전체 텍스트 검색, 보관함, 자동 저장, 미저장 알림, 복구 초안.
-- MomoTalk 스타일 채팅: 학생/선생님으로 보내기, 초상화 갤러리, 프로필 설정, 메시지 편집·정렬·스크린샷.
+- MomoTalk 스타일 비공식 팬 채팅: 학생/선생님으로 보내기, 초상화 갤러리, 프로필 설정, 메시지 편집·정렬·스크린샷.
 - DeepSeek AI: 자체 API Key, Base URL, 모델, 시스템 프롬프트, 기록 검색, 이미지/음성 첨부, Markdown 답변, 답변 편집·재생성·노트 삽입.
 - Material 3, 라이트/다크/시스템, 사용자 지정 팔레트, 6개 UI 언어, 저장 공간 최적화.
 
 ### 다운로드
 
-최신 버전은 **v1.0.6**입니다. 대부분의 최신 휴대폰에는 `arm64-v8a`, 최대 호환성이 필요하면 `universal`을 선택하세요.
+최신 버전은 **v1.0.7**입니다. 대부분의 최신 휴대폰에는 `arm64-v8a`, 최대 호환성이 필요하면 `universal`을 선택하세요.
 
 - [GitHub Releases(공식)](https://github.com/A1straowo/Neonote/releases/latest)
 - **GitHub 다운로드가 안 될 때 공식 미러: <https://a1straowo.github.io/Neonote/>**
@@ -500,13 +510,13 @@ Neonote es una aplicación de notas para Android, creada con Flutter y diseñada
 - Lienzo con lápiz, rotulador, resaltador, goma, grosor, deshacer/rehacer, zoom y fondos de cuadrícula o puntos.
 - Notas con imágenes y audio, recorte de fondos, grabación y reproducción.
 - Etiquetas, búsqueda de texto completo, archivo, guardado automático y borradores de recuperación.
-- Chat inspirado en MomoTalk: mensajes como estudiante o profesor, galería de retratos, perfiles, edición y reordenación de mensajes.
+- Chat no oficial inspirado en MomoTalk: mensajes como estudiante o profesor, galería de retratos, perfiles, edición y reordenación de mensajes.
 - IA DeepSeek: API Key propia, Base URL, modelo, prompt del sistema, historial, adjuntos de imagen/voz, respuestas Markdown y acciones sobre mensajes.
 - Material 3, modo claro/oscuro/sistema, paletas personalizadas, seis idiomas de interfaz y optimización del almacenamiento.
 
 ### Descarga
 
-La versión más reciente es **v1.0.6**. Para la mayoría de teléfonos modernos elige `arm64-v8a`; para máxima compatibilidad usa `universal`.
+La versión más reciente es **v1.0.7**. Para la mayoría de teléfonos modernos elige `arm64-v8a`; para máxima compatibilidad usa `universal`.
 
 - [GitHub Releases (oficial)](https://github.com/A1straowo/Neonote/releases/latest)
 - **Espejo oficial si GitHub no está disponible: <https://a1straowo.github.io/Neonote/>**
@@ -548,13 +558,13 @@ Neonote — приложение для заметок под Android, созд�
 - Холст: карандаш, маркер, выделитель, ластик, толщина, отмена/повтор, масштабирование, сетка и точечный фон.
 - Изображения и аудио в заметках, обрезка фона, запись и воспроизведение звука.
 - Теги, полнотекстовый поиск, архив, автосохранение и черновики восстановления.
-- Чат в стиле MomoTalk: сообщения от ученика или учителя, галерея портретов, настройка профилей, редактирование и сортировка сообщений.
+- Неофициальный чат в стиле MomoTalk: сообщения от ученика или учителя, галерея портретов, настройка профилей, редактирование и сортировка сообщений.
 - DeepSeek AI: свой API Key, Base URL, модель, системный промпт, история, вложения изображений/голоса, ответы в Markdown и действия с сообщениями.
 - Material 3, светлая/тёмная/системная тема, пользовательские палитры, шесть языков интерфейса и оптимизация хранилища.
 
 ### Загрузка
 
-Актуальная версия — **v1.0.6**. Для большинства современных телефонов подойдёт `arm64-v8a`, для максимальной совместимости — `universal`.
+Актуальная версия — **v1.0.7**. Для большинства современных телефонов подойдёт `arm64-v8a`, для максимальной совместимости — `universal`.
 
 - [GitHub Releases (официально)](https://github.com/A1straowo/Neonote/releases/latest)
 - **Официальное зеркало, если GitHub недоступен: <https://a1straowo.github.io/Neonote/>**

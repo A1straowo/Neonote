@@ -1,11 +1,28 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+Uint8List? _prepareAvatarBytes(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) return null;
+  final resized = img.copyResizeCropSquare(
+    decoded,
+    size: StudentAvatarCache._avatarDimension,
+    interpolation: img.Interpolation.average,
+  );
+  final compactBytes = img.encodeJpg(
+    resized,
+    quality: StudentAvatarCache._jpegQuality,
+  );
+  return compactBytes.isEmpty ? null : compactBytes;
+}
 
 /// Persistent on-disk cache for student avatars that have actually been shown.
 ///
@@ -28,10 +45,15 @@ class StudentAvatarCache {
   static const int _maxCacheEntries = 200;
   static const int _maxCacheBytes = 24 * 1024 * 1024;
   static const int _maxDownloadBytes = 8 * 1024 * 1024;
+  static const int _maxConcurrentDownloads = 4;
 
   final Future<Directory> Function() _directoryProvider;
   final http.Client _client;
   final Map<String, Future<File?>> _inFlight = <String, Future<File?>>{};
+  final Map<String, String> _resolvedPaths = <String, String>{};
+  final Queue<Future<void> Function()> _downloadQueue =
+      Queue<Future<void> Function()>();
+  int _activeDownloads = 0;
   bool _initialPruneDone = false;
 
   static Future<Directory> _defaultDirectory() async {
@@ -56,6 +78,7 @@ class StudentAvatarCache {
   }
 
   Future<void> clear() async {
+    _resolvedPaths.clear();
     try {
       final directory = await _directoryProvider();
       if (!await directory.exists()) return;
@@ -89,6 +112,13 @@ class StudentAvatarCache {
       return null;
     }
 
+    final cachedPath = _resolvedPaths[url];
+    if (cachedPath != null) {
+      final cachedFile = File(cachedPath);
+      if (await cachedFile.exists()) return cachedFile;
+      _resolvedPaths.remove(url);
+    }
+
     final Directory directory;
     try {
       directory = await _directoryProvider();
@@ -103,19 +133,49 @@ class StudentAvatarCache {
     final file = File(p.join(directory.path, _cacheName(url)));
     if (await file.exists()) {
       final length = await file.length();
-      if (length > 0) return file;
+      if (length > 0) {
+        _resolvedPaths[url] = file.path;
+        return file;
+      }
       await file.delete();
     }
 
     final pending = _inFlight[url];
     if (pending != null) return pending;
 
-    final future = _download(url, file);
+    final future = _enqueueDownload(url, file);
     _inFlight[url] = future;
     try {
-      return await future;
+      final resolved = await future;
+      if (resolved != null) _resolvedPaths[url] = resolved.path;
+      return resolved;
     } finally {
       _inFlight.remove(url);
+    }
+  }
+
+  Future<File?> _enqueueDownload(String url, File target) {
+    final completer = Completer<File?>();
+    _downloadQueue.add(() async {
+      try {
+        completer.complete(await _download(url, target));
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    _drainDownloads();
+    return completer.future;
+  }
+
+  void _drainDownloads() {
+    while (_activeDownloads < _maxConcurrentDownloads &&
+        _downloadQueue.isNotEmpty) {
+      final task = _downloadQueue.removeFirst();
+      _activeDownloads++;
+      task().whenComplete(() {
+        _activeDownloads--;
+        _drainDownloads();
+      });
     }
   }
 
@@ -149,19 +209,10 @@ class StudentAvatarCache {
       final bytes = bytesBuilder.takeBytes();
       if (bytes.isEmpty) return null;
 
-      final decoded = img.decodeImage(bytes);
-      if (decoded == null) return null;
-
-      // Avatars are displayed at a small size. Persisting the original image
-      // can waste several megabytes per student, so normalize every cache hit
-      // to a compact square JPEG before it reaches the disk.
-      final resized = img.copyResizeCropSquare(
-        decoded,
-        size: _avatarDimension,
-        interpolation: img.Interpolation.average,
-      );
-      final compactBytes = img.encodeJpg(resized, quality: _jpegQuality);
-      if (compactBytes.isEmpty) return null;
+      // Decode/resize/encode off the UI isolate. Avatar prefetch can otherwise
+      // cause visible frame drops while scrolling the student grid.
+      final compactBytes = await compute(_prepareAvatarBytes, bytes);
+      if (compactBytes == null || compactBytes.isEmpty) return null;
 
       final temp = File('${target.path}.tmp');
       await temp.writeAsBytes(compactBytes, flush: true);

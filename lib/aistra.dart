@@ -8,7 +8,7 @@ import 'package:neonote/widgets/app_toast.dart';
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
-  static const String _version = '1.0.6';
+  static const String _version = '1.0.7';
 
   @override
   Widget build(BuildContext context) {

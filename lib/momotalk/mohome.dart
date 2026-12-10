@@ -200,7 +200,7 @@ class _MoHomePageState extends State<MoHomePage> {
         children: [
           Positioned.fill(
             child: ValueListenableBuilder<int>(
-              valueListenable: NoteStore.chatsRevision,
+              valueListenable: NoteStore.revision,
               builder: (context, _, _) {
                 final groups = NoteStore.groups();
                 final chatsByGroup = <String, List<MoChat>>{};
@@ -744,6 +744,11 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   @override
   void initState() {
     super.initState();
+    NoteStore.revision.addListener(_onStoreRevisionChanged);
+  }
+
+  void _onStoreRevisionChanged() {
+    if (mounted) setState(() {});
   }
 
   void _showNotice(String message) {
@@ -1345,6 +1350,7 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
 
   @override
   void dispose() {
+    NoteStore.revision.removeListener(_onStoreRevisionChanged);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();

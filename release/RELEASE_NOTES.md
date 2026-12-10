@@ -1,26 +1,19 @@
-﻿# Neonote 1.0.6
+# Neonote 1.0.7
 
-Rebuilt with Flutter 3.50.1 / Dart 3.14.0 for the latest Material UI package split.
+Package: `io.aistra.neonote.note`  
+versionName: `1.0.7`  
+versionCode: `2008`
 
-Package: `io.aistra.neonote.note`
-versionName: `1.0.6`
-versionCode: `2007`
+## MomoTalk student fixes
 
-## APK variants
-
-- `Neonote-1.0.6-arm64-v8a.apk` — modern Android phones (recommended)
-- `Neonote-1.0.6-armeabi-v7a.apk` — older 32-bit Android devices
-- `Neonote-1.0.6-x86_64.apk` — Android emulators and x86_64 devices
-- `Neonote-1.0.6-universal.apk` — compatibility fallback
+- Bundled the complete 518-entry student roster so the picker stays complete even when the Kivo Wiki API is unreachable.
+- Removed the default-skin-only filter and now include student variants with localized variant labels.
+- Avatar downloads are limited to four concurrent requests, resized off the UI isolate and cached on disk, reducing scroll jank.
+- Student display names now update live when surname visibility, name order or name language changes.
+- Corrected MomoTalk attribution: it is an unofficial fan-inspired local chat sandbox using third-party character data, not an official Blue Archive service.
 
 ## Verification
 
-All APKs are zipaligned and signed with the Android debug certificate for testing. Production distributions should be re-signed with a private release keystore.
-
-Certificate SHA-256:
-
-```text
-d5d81551f92a1010d95b2adc66068c69e72871ed9478f3f823690505c1231481
-```
-
-SHA-256 checksums are available in `SHA256SUMS.txt`.
+- `flutter analyze`: no issues
+- `flutter test`: 49 tests passed
+- APKs are debug-signed test builds. Production distributions should be re-signed.

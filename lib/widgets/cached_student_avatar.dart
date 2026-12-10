@@ -64,6 +64,8 @@ class _CachedStudentAvatarState extends State<CachedStudentAvatar> {
         file,
         fit: widget.fit,
         cacheWidth: widget.cacheWidth,
+        filterQuality: FilterQuality.low,
+        gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) =>
             widget.error ?? const SizedBox.shrink(),
       );
