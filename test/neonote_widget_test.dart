@@ -17,6 +17,7 @@ import 'package:neonote/search.dart';
 import 'package:neonote/services/gesture_settings.dart';
 import 'package:neonote/settings.dart'
     show
+        GeneralMenuGroup,
         GestureMenuGroup,
         LocaleProvider,
         MySettingPage,
@@ -459,6 +460,51 @@ void main() {
     expect(find.byIcon(Icons.format_bold), findsOneWidget);
     expect(find.byIcon(Icons.format_align_center), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('note editor text fields suppress theme input borders', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(const Scaffold(body: NoteEditorView())));
+    await _pump(tester);
+    await tester.tap(find.byIcon(Icons.add).first);
+    await _pump(tester);
+    await tester.tap(find.text('文本'));
+    await _pump(tester);
+
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    expect(fields, isNotEmpty);
+    for (final field in fields) {
+      final decoration = field.decoration!;
+      expect(decoration.filled, isFalse);
+      expect(decoration.border, InputBorder.none);
+      expect(decoration.enabledBorder, InputBorder.none);
+      expect(decoration.focusedBorder, InputBorder.none);
+    }
+  });
+
+  testWidgets('interface settings use popup rows instead of capsule segments', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LocaleProvider()),
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => ScaleProvider()),
+        ],
+        child: _wrap(const GeneralMenuGroup()),
+      ),
+    );
+    await _pump(tester);
+    expect(find.byType(PopupMenuButton<ThemeMode>), findsOneWidget);
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) => widget is SegmentedButton),
+      findsNothing,
+    );
   });
 
   testWidgets('drawer "+" creates a label without breaking other tiles', (

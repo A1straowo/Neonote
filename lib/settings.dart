@@ -334,6 +334,7 @@ class GeneralMenuGroup extends StatefulWidget {
 class _GeneralMenuGroup extends State<GeneralMenuGroup> {
   bool _autoSave = false;
   bool _themeMenuOpen = false;
+  bool _brightnessMenuOpen = false;
 
   @override
   void initState() {
@@ -368,6 +369,39 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
                 fontSize: 16,
               ),
         ),
+      ),
+    );
+  }
+
+  String _getBrightnessName(ThemeMode mode, BuildContext context) {
+    return switch (mode) {
+      ThemeMode.system => AppLocalizations.of(context)!.theme_system,
+      ThemeMode.light => AppLocalizations.of(context)!.theme_light,
+      ThemeMode.dark => AppLocalizations.of(context)!.theme_dark,
+    };
+  }
+
+  PopupMenuItem<ThemeMode> _buildBrightnessMenuItem(
+    BuildContext context, {
+    required ThemeMode value,
+    required String label,
+    required bool selected,
+  }) {
+    return PopupMenuItem<ThemeMode>(
+      value: value,
+      child: Row(
+        children: [
+          if (selected)
+            Icon(
+              Icons.check,
+              size: 16,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          else
+            const SizedBox(width: 16),
+          const SizedBox(width: 8),
+          Text(label),
+        ],
       ),
     );
   }
@@ -458,6 +492,11 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
     final themeProvider = context.watch<ThemeProvider>();
     final currentMode = themeProvider.themeMode;
     final currentThemeName = _getThemeName(currentMode, context);
+    final currentBrightness = themeProvider.materialThemeMode;
+    final currentBrightnessName = _getBrightnessName(
+      currentBrightness,
+      context,
+    );
     final bool isMomotalk = currentMode == 'momotalk';
     final scaleProvider = context.watch<ScaleProvider>();
 
@@ -478,51 +517,105 @@ class _GeneralMenuGroup extends State<GeneralMenuGroup> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: FaIcon(
-                    FontAwesomeIcons.solidLightbulb,
-                    color: Theme.of(context).colorScheme.onSurface,
+                PopupMenuButton<ThemeMode>(
+                  initialValue: currentBrightness,
+                  enabled: !isMomotalk,
+                  position: PopupMenuPosition.under,
+                  offset: const Offset(25, -5),
+                  padding: EdgeInsets.zero,
+                  borderRadius: BorderRadius.circular(16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  title: _buildFittedMenuText(
-                    AppLocalizations.of(context)!.theme,
+                  color: Theme.of(context).colorScheme.surface,
+                  elevation: 50,
+                  popUpAnimationStyle: const AnimationStyle(
+                    duration: Duration(milliseconds: 220),
+                    reverseDuration: Duration(milliseconds: 160),
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
                   ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: SegmentedButton<ThemeMode>(
-                      segments: [
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          icon: const Icon(Icons.brightness_auto_outlined),
-                          label: Text(
-                            AppLocalizations.of(context)!.theme_system,
+                  onOpened: () {
+                    if (mounted) {
+                      setState(() => _brightnessMenuOpen = true);
+                    }
+                  },
+                  onCanceled: () {
+                    if (mounted) {
+                      setState(() => _brightnessMenuOpen = false);
+                    }
+                  },
+                  onSelected: (value) {
+                    if (mounted) {
+                      setState(() => _brightnessMenuOpen = false);
+                    }
+                    themeProvider.setMaterialThemeMode(value);
+                  },
+                  itemBuilder: (context) => [
+                    _buildBrightnessMenuItem(
+                      context,
+                      value: ThemeMode.system,
+                      label: AppLocalizations.of(context)!.theme_system,
+                      selected: currentBrightness == ThemeMode.system,
+                    ),
+                    _buildBrightnessMenuItem(
+                      context,
+                      value: ThemeMode.light,
+                      label: AppLocalizations.of(context)!.theme_light,
+                      selected: currentBrightness == ThemeMode.light,
+                    ),
+                    _buildBrightnessMenuItem(
+                      context,
+                      value: ThemeMode.dark,
+                      label: AppLocalizations.of(context)!.theme_dark,
+                      selected: currentBrightness == ThemeMode.dark,
+                    ),
+                  ],
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(12),
+                    leading: FaIcon(
+                      FontAwesomeIcons.solidLightbulb,
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: isMomotalk ? 0.4 : 1),
+                    ),
+                    title: Row(
+                      children: [
+                        Expanded(
+                          child: _buildFittedMenuText(
+                            AppLocalizations.of(context)!.theme,
+                            style: TextStyle(
+                              fontFamily: 'ResourceHanCN',
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: isMomotalk ? 0.4 : 1),
+                              fontSize: 16,
+                            ),
                           ),
                         ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          icon: const Icon(Icons.light_mode_outlined),
-                          label: Text(
-                            AppLocalizations.of(context)!.theme_light,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: _buildFittedMenuText(
+                            currentBrightnessName,
+                            alignment: Alignment.centerRight,
+                            style: TextStyle(
+                              fontFamily: 'ResourceHanCN',
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: isMomotalk ? 0.3 : 0.6),
+                              fontSize: 14,
+                            ),
                           ),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          icon: const Icon(Icons.dark_mode_outlined),
-                          label: Text(AppLocalizations.of(context)!.theme_dark),
                         ),
                       ],
-                      selected: {themeProvider.materialThemeMode},
-                      showSelectedIcon: false,
-                      expandedInsets: EdgeInsets.zero,
-                      onSelectionChanged: isMomotalk
-                          ? null
-                          : (selection) {
-                              if (selection.isNotEmpty) {
-                                themeProvider.setMaterialThemeMode(
-                                  selection.first,
-                                );
-                              }
-                            },
+                    ),
+                    trailing: AnimatedRotation(
+                      turns: _brightnessMenuOpen ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      child: FaIcon(
+                        FontAwesomeIcons.chevronDown,
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: isMomotalk ? 0.3 : 1),
+                        size: 16,
+                      ),
                     ),
                   ),
                 ),
