@@ -471,17 +471,6 @@ class _MyHomePageState extends State<MyHomePage> {
               : Theme.of(context).colorScheme.surface,
           actions: [
             AccessibleIconButton(
-              tooltip: l10n.search_notes,
-              icon: Icon(
-                Icons.search_rounded,
-                color: isMomotalk
-                    ? Theme.of(context).colorScheme.onPrimary
-                    : Theme.of(context).colorScheme.onSurface,
-                size: iconSizeSmall,
-              ),
-              onPressed: _openSearch,
-            ),
-            AccessibleIconButton(
               tooltip: l10n.ai_chat,
               icon: DeepseekIcon(
                 color: isMomotalk
@@ -496,7 +485,10 @@ class _MyHomePageState extends State<MyHomePage> {
         drawerEnableOpenDragGesture: true,
         drawerEdgeDragWidth: drawerEdgeDragWidth,
         drawer: const AppDrawer(activePage: AppDrawerPage.note),
-        body: NoteEditorView(key: _noteEditorKey),
+        body: NoteEditorView(
+          key: _noteEditorKey,
+          onBallLongPress: _openSearch,
+        ),
       ),
     );
   }

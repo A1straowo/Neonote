@@ -12,6 +12,8 @@ class PickedStudent {
     this.familyNames = const <String, String>{},
     this.givenNames = const <String, String>{},
     this.fullNames = const <String, String>{},
+    this.variant = '',
+    this.variantNames = const <String, String>{},
   });
 
   final String name;
@@ -22,6 +24,8 @@ class PickedStudent {
   final Map<String, String> familyNames;
   final Map<String, String> givenNames;
   final Map<String, String> fullNames;
+  final String variant;
+  final Map<String, String> variantNames;
 }
 
 Future<PickedStudent?> pickStudent(BuildContext context) async {
@@ -45,6 +49,8 @@ Future<PickedStudent?> pickStudent(BuildContext context) async {
       familyNames: result.familyNames,
       givenNames: result.givenNames,
       fullNames: result.fullNames,
+      variant: result.variant,
+      variantNames: result.variantNames,
       avatarUrl: result.avatarUrl,
       studentId: result.id,
     );
@@ -70,6 +76,8 @@ Future<void> createChatWithStudent(
     familyNames: student.familyNames,
     givenNames: student.givenNames,
     fullNames: student.fullNames,
+    variant: student.variant,
+    variantNames: student.variantNames,
     avatarUrl: student.avatarUrl,
     studentId: student.studentId,
   );

@@ -14,7 +14,10 @@ import 'package:neonote/widgets/note_component_card.dart';
 import 'package:neonote/workbench.dart';
 
 class NoteEditorView extends StatefulWidget {
-  const NoteEditorView({super.key});
+  const NoteEditorView({super.key, this.onBallLongPress});
+
+  /// Fired when the floating ball is long-pressed (opens note search).
+  final VoidCallback? onBallLongPress;
 
   @override
   State<NoteEditorView> createState() => NoteEditorViewState();
@@ -317,7 +320,10 @@ class NoteEditorViewState extends State<NoteEditorView>
     return Stack(
       children: [
         Positioned.fill(child: _buildBody(context)),
-        FloatingBallMenu(items: buildNoteBallItems(context)),
+        FloatingBallMenu(
+          items: buildNoteBallItems(context),
+          onLongPress: widget.onBallLongPress,
+        ),
       ],
     );
   }
@@ -383,7 +389,6 @@ class NoteEditorViewState extends State<NoteEditorView>
                 compact: compact,
                 component: component,
                 onChanged: _scheduleSave,
-                onDelete: () => _remove(component),
                 onOpen: () => _openWorkbench(component),
                 onEditTags: () => _editTags(component),
                 tagNames: tagNames,

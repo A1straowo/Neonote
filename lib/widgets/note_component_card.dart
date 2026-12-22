@@ -15,7 +15,7 @@ class NoteComponentCard extends StatelessWidget {
     super.key,
     required this.component,
     required this.onChanged,
-    required this.onDelete,
+    this.onDelete,
     this.onOpen,
     this.onEditTags,
     this.preview = false,
@@ -25,7 +25,7 @@ class NoteComponentCard extends StatelessWidget {
 
   final NoteComponent component;
   final VoidCallback onChanged;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final VoidCallback? onOpen;
   final VoidCallback? onEditTags;
 
@@ -108,8 +108,9 @@ class NoteComponentCard extends StatelessWidget {
                       color: scheme.onSurface.withValues(alpha: 0.55),
                     ),
                   ),
+if (onDelete != null)
                 AccessibleIconButton(
-                  onPressed: onDelete,
+                  onPressed: onDelete!,
                   tooltip: l10n.component_delete,
                   visualDensity: VisualDensity.compact,
                   iconSize: DeviceInfo.pt(18),
@@ -268,8 +269,9 @@ class NoteComponentCard extends StatelessWidget {
                             color: scheme.onSurface.withValues(alpha: 0.55),
                           ),
                         ),
+if (onDelete != null)
                       AccessibleIconButton(
-                        onPressed: onDelete,
+                        onPressed: onDelete!,
                         tooltip: l10n.component_delete,
                         visualDensity: VisualDensity.compact,
                         minSize: compact ? 32 : 48,

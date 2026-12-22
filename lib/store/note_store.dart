@@ -546,6 +546,8 @@ class MoChat {
     this.familyNames = const <String, String>{},
     this.givenNames = const <String, String>{},
     this.fullNames = const <String, String>{},
+    this.variant = '',
+    this.variantNames = const <String, String>{},
     this.pinned = false,
     this.archived = false,
     this.marked = false,
@@ -563,6 +565,8 @@ class MoChat {
   Map<String, String> familyNames;
   Map<String, String> givenNames;
   Map<String, String> fullNames;
+  String variant;
+  Map<String, String> variantNames;
 
   String get displayName => studentDisplayName(
     fullName: name,
@@ -571,6 +575,8 @@ class MoChat {
     familyNames: familyNames,
     givenNames: givenNames,
     fullNames: fullNames,
+    variant: variant,
+    variantNames: variantNames,
   );
 
   bool pinned;
@@ -591,6 +597,8 @@ class MoChat {
     'family_names': familyNames,
     'given_names': givenNames,
     'full_names': fullNames,
+    'variant': variant,
+    'variant_names': variantNames,
     'pinned': pinned,
     'archived': archived,
     'marked': marked,
@@ -609,6 +617,8 @@ class MoChat {
     familyNames: _asStringMap(map['family_names']),
     givenNames: _asStringMap(map['given_names']),
     fullNames: _asStringMap(map['full_names']),
+    variant: _asString(map['variant']),
+    variantNames: _asStringMap(map['variant_names']),
     pinned: _asBool(map['pinned']),
     archived: _asBool(map['archived']),
     marked: _asBool(map['marked']),
@@ -1016,6 +1026,8 @@ class NoteStore {
     Map<String, String> familyNames = const <String, String>{},
     Map<String, String> givenNames = const <String, String>{},
     Map<String, String> fullNames = const <String, String>{},
+    String variant = '',
+    Map<String, String> variantNames = const <String, String>{},
   }) {
     return _mutate(() async {
       final chats = NoteStore.chats();
@@ -1030,6 +1042,8 @@ class NoteStore {
         familyNames: Map<String, String>.from(familyNames),
         givenNames: Map<String, String>.from(givenNames),
         fullNames: Map<String, String>.from(fullNames),
+        variant: variant.trim(),
+        variantNames: Map<String, String>.from(variantNames),
         updatedAt: DateTime.now().millisecondsSinceEpoch,
       );
       chats.add(chat);
@@ -1333,16 +1347,26 @@ String studentDisplayName({
   Map<String, String>? familyNames,
   Map<String, String>? givenNames,
   Map<String, String>? fullNames,
+  String variant = '',
+  Map<String, String>? variantNames,
 }) {
   final full = _localizedStudentNamePart(fullName, fullNames);
   final family = _localizedStudentNamePart(familyName, familyNames);
   final given = _localizedStudentNamePart(givenName, givenNames);
-  if (family.isEmpty && given.isEmpty) return full;
-  final showSurname = _studentNameSetting('mochar_showSurname', true);
-  final reverse = _studentNameSetting('mochar_reverseName', false);
-  if (!showSurname) return given.isNotEmpty ? given : full;
-  if (reverse) {
-    return [given, family].where((part) => part.isNotEmpty).join();
+  String base;
+  if (family.isEmpty && given.isEmpty) {
+    base = full;
+  } else {
+    final showSurname = _studentNameSetting('mochar_showSurname', true);
+    final reverse = _studentNameSetting('mochar_reverseName', false);
+    if (!showSurname) {
+      base = given.isNotEmpty ? given : full;
+    } else if (reverse) {
+      base = [given, family].where((part) => part.isNotEmpty).join();
+    } else {
+      base = [family, given].where((part) => part.isNotEmpty).join();
+    }
   }
-  return [family, given].where((part) => part.isNotEmpty).join();
+  final localizedVariant = _localizedStudentNamePart(variant, variantNames);
+  return localizedVariant.isEmpty ? base : '$base \u00b7 $localizedVariant';
 }

@@ -503,6 +503,8 @@ class _MoHomePageState extends State<MoHomePage> {
           familyNames: chat.familyNames,
           givenNames: chat.givenNames,
           fullNames: chat.fullNames,
+          variant: chat.variant,
+          variantNames: chat.variantNames,
           avatarUrl: chat.avatarUrl,
           studentId: chat.studentId,
         ),
@@ -698,6 +700,8 @@ class MoChatDetailPage extends StatefulWidget {
     this.familyNames = const <String, String>{},
     this.givenNames = const <String, String>{},
     this.fullNames = const <String, String>{},
+    this.variant = '',
+    this.variantNames = const <String, String>{},
   });
 
   final String chatId;
@@ -709,6 +713,8 @@ class MoChatDetailPage extends StatefulWidget {
   final Map<String, String> familyNames;
   final Map<String, String> givenNames;
   final Map<String, String> fullNames;
+  final String variant;
+  final Map<String, String> variantNames;
 
   @override
   State<MoChatDetailPage> createState() => _MoChatDetailPageState();
@@ -729,6 +735,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   late Map<String, String> _studentFamilyNames = widget.familyNames;
   late Map<String, String> _studentGivenNames = widget.givenNames;
   late Map<String, String> _studentFullNames = widget.fullNames;
+  late String _studentVariant = widget.variant;
+  late Map<String, String> _studentVariantNames = widget.variantNames;
   late String _studentAvatar = widget.avatarUrl;
   late int _studentId = widget.studentId;
 
@@ -739,6 +747,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
     familyNames: _studentFamilyNames,
     givenNames: _studentGivenNames,
     fullNames: _studentFullNames,
+    variant: _studentVariant,
+    variantNames: _studentVariantNames,
   );
 
   @override

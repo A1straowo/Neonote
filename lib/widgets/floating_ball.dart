@@ -22,11 +22,15 @@ class FloatingBallMenu extends StatefulWidget {
     required this.items,
     this.bottom = 20,
     this.right = 18,
+    this.onLongPress,
   });
 
   final List<FloatingBallItem> items;
   final double bottom;
   final double right;
+
+  /// Long-pressing the ball triggers this shortcut (for example search).
+  final VoidCallback? onLongPress;
 
   @override
   State<FloatingBallMenu> createState() => _FloatingBallMenuState();
@@ -47,9 +51,9 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
   bool get _isLandscape =>
       MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height;
   double get _ballSize => DeviceInfo.pt(_isLandscape ? 46 : 56);
-  double get _capsuleHeight => DeviceInfo.pt(_isLandscape ? 38 : 50);
-  double get _capsuleWidth => DeviceInfo.pt(_isLandscape ? 104 : 186);
-  double get _gap => DeviceInfo.pt(_isLandscape ? 6 : 10);
+  double get _capsuleHeight => DeviceInfo.pt(_isLandscape ? 30 : 38);
+  double get _capsuleWidth => DeviceInfo.pt(_isLandscape ? 88 : 140);
+  double get _gap => DeviceInfo.pt(_isLandscape ? 5 : 7);
 
   @override
   void initState() {
@@ -181,10 +185,10 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
                     children: [
                       Icon(
                         item.icon,
-                        size: DeviceInfo.pt(_isLandscape ? 16 : 21),
+                        size: DeviceInfo.pt(_isLandscape ? 14 : 17),
                         color: foreground,
                       ),
-                      SizedBox(width: DeviceInfo.pt(_isLandscape ? 6 : 10)),
+                      SizedBox(width: DeviceInfo.pt(_isLandscape ? 5 : 7)),
                       Flexible(
                         child: Text(
                           item.label,
@@ -192,7 +196,7 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'ResourceHanCN',
-                            fontSize: DeviceInfo.pt(_isLandscape ? 12 : 18),
+                            fontSize: DeviceInfo.pt(_isLandscape ? 11 : 13),
                             fontWeight: FontWeight.w600,
                             color: foreground,
                           ),
@@ -225,6 +229,13 @@ class _FloatingBallMenuState extends State<FloatingBallMenu>
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _toggle,
+            onLongPress: widget.onLongPress == null
+                ? null
+                : () {
+                    _close();
+                    HapticFeedback.mediumImpact();
+                    widget.onLongPress!();
+                  },
             child: Transform.scale(
               scale: 0.94 + progress * 0.06,
               child: Container(
