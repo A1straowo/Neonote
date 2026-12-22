@@ -735,8 +735,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
   late Map<String, String> _studentFamilyNames = widget.familyNames;
   late Map<String, String> _studentGivenNames = widget.givenNames;
   late Map<String, String> _studentFullNames = widget.fullNames;
-  final String _studentVariant = widget.variant;
-  final Map<String, String> _studentVariantNames = widget.variantNames;
+  late final String _studentVariant = widget.variant;
+  late final Map<String, String> _studentVariantNames = widget.variantNames;
   late String _studentAvatar = widget.avatarUrl;
   late int _studentId = widget.studentId;
 
