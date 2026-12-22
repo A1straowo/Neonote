@@ -1680,6 +1680,8 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
       NoteStore.getInt('mo_textColorTeacher', 0xFFFFFFFF),
     );
     final radius = NoteStore.getDouble('mo_cornerRadius', 8);
+    final teacherAvatar = NoteStore.getString('mochar_teacher_avatar', '');
+    final teacherRemark = NoteStore.getString('mochar_remark', '').trim();
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -1776,6 +1778,11 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                             ),
                           ),
                         );
+                        final teacherAvatarWidget = _MoAvatar(
+                          name: teacherRemark.isEmpty ? 'T' : teacherRemark,
+                          imageUrl: teacherAvatar,
+                          size: avatarSize,
+                        );
                         final content = GestureDetector(
                           behavior: HitTestBehavior.translucent,
                           onLongPressStart: (details) =>
@@ -1797,6 +1804,20 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                             if (!isTeacher && !isNarrator) ...[
                               Text(
                                 _studentDisplayName,
+                                style: TextStyle(
+                                  fontFamily: 'ResourceHanCN',
+                                  fontSize: DeviceInfo.pt(16),
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              SizedBox(height: DeviceInfo.pt(4)),
+                            ],
+                            if (isTeacher &&
+                                !isNarrator &&
+                                teacherRemark.isNotEmpty) ...[
+                              Text(
+                                teacherRemark,
                                 style: TextStyle(
                                   fontFamily: 'ResourceHanCN',
                                   fontSize: DeviceInfo.pt(16),
@@ -1839,6 +1860,10 @@ class _MoChatDetailPageState extends State<MoChatDetailPage> {
                                           child: messageColumn,
                                         ),
                                       ),
+                                      if (teacherAvatar.isNotEmpty) ...[
+                                        SizedBox(width: DeviceInfo.pt(8)),
+                                        teacherAvatarWidget,
+                                      ],
                                     ]
                                   : [
                                       studentAvatarWidget,
